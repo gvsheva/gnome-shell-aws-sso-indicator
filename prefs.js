@@ -10,9 +10,10 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {AWS_CONFIG_PATH, discoverSessions, findAws, readTextFile} from './lib/awsConfig.js';
+import {AWS_CONFIG_PATH, discoverSessions, findAws, readTextFile, resolveAwsPath} from './lib/awsConfig.js';
 
 const LABEL_MODES = ['always', 'problems', 'never'];
+const REFRESH_RETRY_MIN = 15;   // REFRESH_RETRY_SEC in extension.js
 
 export default class AwsSsoIndicatorPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -49,12 +50,22 @@ export default class AwsSsoIndicatorPreferences extends ExtensionPreferences {
             return group;
         }
 
-        const hidden = new Set(settings.get_strv('hidden-sessions'));
+        // Forget hidden names that no longer exist in the config.
+        const known = new Set(sessions.map(s => s.name));
+        const stored = settings.get_strv('hidden-sessions');
+        const hidden = stored.filter(name => known.has(name));
+        if (hidden.length !== stored.length)
+            settings.set_strv('hidden-sessions', hidden);
+
+        const rows = new Map();
         for (const s of sessions) {
+            const subtitle = [s.profiles.length ? _('profiles: %s').format(s.profiles.join(', ')) : _('no profiles')];
+            if (!s.probeProfile)
+                subtitle.push(_('cannot be checked: no profile with sso_account_id and sso_role_name'));
             const row = new Adw.SwitchRow({
                 title: s.name,
-                subtitle: s.profiles.length ? _('profiles: %s').format(s.profiles.join(', ')) : _('no profiles'),
-                active: !hidden.has(s.name),
+                subtitle: subtitle.join(' · '),
+                active: !hidden.includes(s.name),
             });
             row.connect('notify::active', () => {
                 const current = new Set(settings.get_strv('hidden-sessions'));
@@ -62,25 +73,29 @@ export default class AwsSsoIndicatorPreferences extends ExtensionPreferences {
                     current.delete(s.name);
                 else
                     current.add(s.name);
-                settings.set_strv('hidden-sessions', [...current]);
+                const next = [...current];
+                if (next.join('\n') !== settings.get_strv('hidden-sessions').join('\n'))
+                    settings.set_strv('hidden-sessions', next);
             });
             group.add(row);
+            rows.set(s.name, row);
         }
+        // Follow changes made elsewhere (another window, gsettings).
+        const changedId = settings.connect('changed::hidden-sessions', () => {
+            const current = new Set(settings.get_strv('hidden-sessions'));
+            for (const [name, row] of rows)
+                row.active = !current.has(name);
+        });
+        group.connect('destroy', () => settings.disconnect(changedId));
         return group;
     }
 
     _buildCheckGroup(settings) {
-        const detected = findAws(null);
-        const group = new Adw.PreferencesGroup({
-            title: _('Checking'),
-            description: detected
-                ? _('Leave the path empty to detect aws automatically (currently: %s).').format(detected)
-                : _('Leave the path empty to detect aws automatically; aws is currently not found.'),
-        });
+        const group = new Adw.PreferencesGroup({title: _('Checking')});
 
         const interval = new Adw.SpinRow({
             title: _('Check interval'),
-            subtitle: _('minutes'),
+            subtitle: _('minutes between checks of the token cache; a session whose check failed is probed again after %d minutes at most').format(REFRESH_RETRY_MIN),
             numeric: true,
             adjustment: new Gtk.Adjustment({
                 lower: 1,
@@ -89,14 +104,41 @@ export default class AwsSsoIndicatorPreferences extends ExtensionPreferences {
                 page_increment: 5,
             }),
         });
-        interval.value = settings.get_int('check-interval-minutes');
-        interval.connect('notify::value', () => {
-            settings.set_int('check-interval-minutes', Math.round(interval.value));
-        });
+        settings.bind('check-interval-minutes', interval, 'value', Gio.SettingsBindFlags.DEFAULT);
         group.add(interval);
 
-        const awsPath = new Adw.EntryRow({title: _('Path to aws')});
-        settings.bind('aws-path', awsPath, 'text', Gio.SettingsBindFlags.DEFAULT);
+        // Applied with the button or Enter, not on every keystroke.
+        const awsPath = new Adw.EntryRow({
+            title: _('Path to aws'),
+            show_apply_button: true,
+            text: settings.get_string('aws-path'),
+        });
+        const describe = () => {
+            const configured = settings.get_string('aws-path');
+            const configuredOk = !configured || !!resolveAwsPath(configured);
+            const effective = findAws(configured);
+            if (configuredOk)
+                awsPath.remove_css_class('error');
+            else
+                awsPath.add_css_class('error');
+            if (!configuredOk)
+                group.description = _('%s is not an executable file; aws is looked up automatically instead.').format(configured);
+            else if (configured)
+                group.description = _('aws: %s').format(effective);
+            else if (effective)
+                group.description = _('Leave the path empty to detect aws automatically (currently: %s).').format(effective);
+            else
+                group.description = _('Leave the path empty to detect aws automatically; aws is currently not found.');
+        };
+        awsPath.connect('apply', () => settings.set_string('aws-path', awsPath.text.trim()));
+        const changedId = settings.connect('changed::aws-path', () => {
+            const value = settings.get_string('aws-path');
+            if (awsPath.text !== value)
+                awsPath.text = value;
+            describe();
+        });
+        group.connect('destroy', () => settings.disconnect(changedId));
+        describe();
         group.add(awsPath);
 
         return group;
@@ -117,11 +159,19 @@ export default class AwsSsoIndicatorPreferences extends ExtensionPreferences {
             subtitle: _('“AWS” or the list of sessions that need login'),
             model: Gtk.StringList.new(LABEL_MODES.map(mode => labelTitles[mode])),
         });
-        const current = LABEL_MODES.indexOf(settings.get_string('panel-label'));
-        label.selected = current >= 0 ? current : 0;
+        const sync = () => {
+            const index = LABEL_MODES.indexOf(settings.get_string('panel-label'));
+            if (index >= 0 && label.selected !== index)
+                label.selected = index;
+        };
+        sync();
         label.connect('notify::selected', () => {
-            settings.set_string('panel-label', LABEL_MODES[label.selected]);
+            const mode = LABEL_MODES[label.selected];
+            if (settings.get_string('panel-label') !== mode)
+                settings.set_string('panel-label', mode);
         });
+        const changedId = settings.connect('changed::panel-label', sync);
+        group.connect('destroy', () => settings.disconnect(changedId));
         group.add(label);
 
         return group;

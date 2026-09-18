@@ -7,7 +7,7 @@
     "49",
     "50"
   ],
-  "version": 1,
+  "url": "https://github.com/gvsheva/gnome-shell-aws-sso-indicator",
   "settings-schema": "org.gnome.shell.extensions.aws-sso-indicator",
   "gettext-domain": "aws-sso-indicator"
 }

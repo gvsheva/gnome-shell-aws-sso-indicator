@@ -5,8 +5,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: aws-sso-indicator\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 10:51+0300\n"
+"Report-Msgid-Bugs-To: https://github.com/gvsheva/gnome-shell-aws-sso-"
+"indicator/issues\n"
+"POT-Creation-Date: 2026-09-18 14:42+0300\n"
 "PO-Revision-Date: 2026-09-17 19:30+0300\n"
 "Last-Translator: Gregory Shevchenko\n"
 "Language-Team: Ukrainian\n"
@@ -17,190 +18,248 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: extension.js:262
+#: extension.js:270
 msgid "Log in to all expired sessions"
 msgstr "Увійти в усі прострочені"
 
-#: extension.js:268
+#: extension.js:276
 msgid "Log out of all sessions"
 msgstr "Вийти з усіх сесій"
 
-#: extension.js:274
+#: extension.js:282
 msgid "Check again"
 msgstr "Перевірити знову"
 
-#: extension.js:278
+#: extension.js:286
 msgid "Preferences…"
 msgstr "Налаштування…"
 
-#: extension.js:370
-msgid "No SSO sessions in ~/.aws/config"
-msgstr "У ~/.aws/config немає SSO-сесій"
+#: extension.js:476
+#, javascript-format
+msgid "No SSO sessions in %s"
+msgstr "У %s немає SSO-сесій"
 
-#: extension.js:401
+#: extension.js:525 extension.js:618
 #, javascript-format
 msgid "cache: %s"
 msgstr "кеш: %s"
 
-#: extension.js:405
-msgid "no token"
-msgstr "немає токена"
+#: extension.js:538 extension.js:550 extension.js:569 extension.js:633
+msgid "login required"
+msgstr "потрібен вхід"
 
-#: extension.js:409 extension.js:452
+#: extension.js:542 extension.js:637
+msgid "no network"
+msgstr "немає мережі"
+
+#: extension.js:557
+msgid "checking…"
+msgstr "перевірка…"
+
+#: extension.js:565
 #, javascript-format
 msgid "token until %s"
 msgstr "токен до %s"
 
-#: extension.js:417 extension.js:421 extension.js:457
-msgid "login required"
-msgstr "потрібен логін"
+#: extension.js:565 extension.js:630
+msgid "session alive"
+msgstr "сесія жива"
 
-#: extension.js:432 extension.js:529
-msgid "checking…"
-msgstr "перевірка…"
+#: extension.js:567
+msgid "no token"
+msgstr "немає токена"
 
-#: extension.js:459
+#: extension.js:606
+#, javascript-format
+msgid "probe failed: %s"
+msgstr "перевірка не вдалася: %s"
+
+#: extension.js:640
+msgid "timed out"
+msgstr "час вийшов"
+
+#: extension.js:643
+#, javascript-format
+msgid "profile %s cannot be checked"
+msgstr "профіль %s не можна перевірити"
+
+#: extension.js:646
 msgid "check failed"
 msgstr "помилка перевірки"
 
-#: extension.js:471
+#: extension.js:663
 #, javascript-format
 msgid "%s: aws binary not found"
-msgstr "%s: бінарник aws не знайдено"
+msgstr "%s: програму aws не знайдено"
 
-#: extension.js:472
+#: extension.js:664
 msgid "Set the path in the extension preferences"
 msgstr "Вкажіть шлях у налаштуваннях розширення"
 
-#: extension.js:483
+#: extension.js:675
 #, javascript-format
 msgid "%s: failed to start aws"
 msgstr "%s: не вдалося запустити aws"
 
-#: extension.js:487
+#: extension.js:679
 msgid "logging in… (click to cancel)"
 msgstr "вхід… (клік — скасувати)"
 
-#: extension.js:508
+#: extension.js:709
 #, javascript-format
 msgid "%s: confirm the login in the browser"
 msgstr "%s: підтвердьте вхід у браузері"
 
-#: extension.js:509
+#: extension.js:710
 msgid "If the page did not open by itself, press the button"
 msgstr "Якщо сторінка не відкрилася сама — натисніть кнопку"
 
-#: extension.js:510
+#: extension.js:711
 msgid "Open page"
 msgstr "Відкрити сторінку"
 
-#: extension.js:524
+#: extension.js:729
 #, javascript-format
 msgid "%s: logged in"
 msgstr "%s: вхід виконано"
 
-#: extension.js:526
+#: extension.js:731
 #, javascript-format
 msgid "%s: login failed"
 msgstr "%s: вхід не вдався"
 
-#: extension.js:526
+#: extension.js:731
 #, javascript-format
 msgid "exit code %d"
 msgstr "код завершення %d"
 
-#: extension.js:538
+#: extension.js:744
 msgid "logging out…"
 msgstr "вихід…"
 
-#: extension.js:547
+#: extension.js:753
 msgid "Logged out of all SSO sessions"
 msgstr "Вихід з усіх SSO-сесій виконано"
 
-#: extension.js:549
+#: extension.js:755
 msgid "Logout failed"
 msgstr "Вихід не вдався"
 
-#: extension.js:549
+#: extension.js:755
 msgid "aws sso logout exited with an error"
 msgstr "aws sso logout завершився з помилкою"
 
-#: prefs.js:32
+#: extension.js:809
+#, javascript-format
+msgid "AWS SSO: %d session needs login"
+msgid_plural "AWS SSO: %d sessions need login"
+msgstr[0] "AWS SSO: %d сесія потребує входу"
+msgstr[1] "AWS SSO: %d сесії потребують входу"
+msgstr[2] "AWS SSO: %d сесій потребують входу"
+
+#: extension.js:810
+msgid "AWS SSO: no login required"
+msgstr "AWS SSO: вхід не потрібен"
+
+#: prefs.js:33
 msgid "Sessions"
 msgstr "Сесії"
 
-#: prefs.js:33
+#: prefs.js:34
 #, javascript-format
 msgid "SSO sessions from %s. Disabled sessions are neither shown nor checked."
 msgstr "SSO-сесії з %s. Вимкнені не показуються і не перевіряються."
 
-#: prefs.js:45
+#: prefs.js:46
 msgid "Failed to read the AWS CLI config"
 msgstr "Не вдалося прочитати конфіг AWS CLI"
 
-#: prefs.js:45
+#: prefs.js:46
 msgid "No SSO sessions found"
 msgstr "SSO-сесій не знайдено"
 
-#: prefs.js:46
+#: prefs.js:47
 msgid "Add an [sso-session …] section to the AWS CLI config"
 msgstr "Додайте секцію [sso-session …] у конфіг AWS CLI"
 
-#: prefs.js:56
+#: prefs.js:62
 #, javascript-format
 msgid "profiles: %s"
 msgstr "профілі: %s"
 
-#: prefs.js:56
+#: prefs.js:62
 msgid "no profiles"
 msgstr "профілів немає"
 
-#: prefs.js:75
+#: prefs.js:64
+msgid "cannot be checked: no profile with sso_account_id and sso_role_name"
+msgstr "не можна перевірити: немає профілю з sso_account_id і sso_role_name"
+
+#: prefs.js:94
 msgid "Checking"
 msgstr "Перевірка"
 
-#: prefs.js:77
+#: prefs.js:97
+msgid "Check interval"
+msgstr "Інтервал перевірки"
+
+#: prefs.js:98
+#, javascript-format
+msgid ""
+"minutes between checks of the token cache; a session whose check failed is "
+"probed again after %d minutes at most"
+msgstr "хвилин між перевірками кешу токенів; сесію, перевірка якої не вдалася, повторно перевіряють не частіше ніж раз на %d хвилин"
+
+#: prefs.js:112
+msgid "Path to aws"
+msgstr "Шлях до aws"
+
+#: prefs.js:125
+#, javascript-format
+msgid "%s is not an executable file; aws is looked up automatically instead."
+msgstr "%s — не виконуваний файл; натомість aws шукається автоматично."
+
+#: prefs.js:127
+#, javascript-format
+msgid "aws: %s"
+msgstr "aws: %s"
+
+#: prefs.js:129
 #, javascript-format
 msgid "Leave the path empty to detect aws automatically (currently: %s)."
 msgstr "Порожній шлях — автоматичний пошук aws (зараз: %s)."
 
-#: prefs.js:78
+#: prefs.js:131
 msgid ""
 "Leave the path empty to detect aws automatically; aws is currently not found."
 msgstr "Порожній шлях — автоматичний пошук aws; зараз aws не знайдено."
 
-#: prefs.js:82
-msgid "Check interval"
-msgstr "Інтервал перевірки"
-
-#: prefs.js:83
-msgid "minutes"
-msgstr "хвилин"
-
-#: prefs.js:98
-msgid "Path to aws"
-msgstr "Шлях до aws"
-
-#: prefs.js:106
+#: prefs.js:148
 msgid "Panel"
 msgstr "Панель"
 
-#: prefs.js:111
+#: prefs.js:153
 msgid "Always"
 msgstr "Завжди"
 
-#: prefs.js:112
+#: prefs.js:154
 msgid "Only when login is required"
 msgstr "Лише коли потрібен логін"
 
-#: prefs.js:113
+#: prefs.js:155
 msgid "Never"
 msgstr "Ніколи"
 
-#: prefs.js:116
+#: prefs.js:158
 msgid "Label next to the icon"
 msgstr "Підпис поруч з іконкою"
 
-#: prefs.js:117
+#: prefs.js:159
 msgid "“AWS” or the list of sessions that need login"
 msgstr "«AWS» або перелік сесій, яким потрібен логін"
+
+#~ msgid "No SSO sessions in ~/.aws/config"
+#~ msgstr "У ~/.aws/config немає SSO-сесій"
+
+#~ msgid "minutes"
+#~ msgstr "хвилин"

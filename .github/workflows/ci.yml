@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 Gregory Shevchenko
+# Lint, unit tests and the build. The headless GNOME Shell tests
+# (tests/run.sh) need a GNOME 48+ desktop and stay local.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GJS, gettext and GLib tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gjs gettext libglib2.0-dev-bin
+
+      - name: Build schema and translations
+        run: make
+
+      - name: Unit tests
+        run: make test-unit
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install ESLint
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint

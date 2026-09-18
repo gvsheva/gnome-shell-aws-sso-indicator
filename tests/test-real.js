@@ -27,13 +27,16 @@ export function init() {
         (async () => {
             let ind = null;
             for (let i = 0; i < 40 && !ind; i++) {
+                // eslint-disable-next-line no-await-in-loop -- polling
                 await Scripting.sleep(250);
                 ind = Main.panel.statusArea[UUID];
             }
             console.log(`REAL aws=${ind._aws} labelMode=${ind._labelMode}`);
-            for (let i = 0; i < 120 && ind._sessions.some(s => s.state === 'checking' || s.checking); i++)
+            for (let i = 0; i < 120 && ind._sessions.some(s => s.state === 'checking' || s.checking); i++) {
+                // eslint-disable-next-line no-await-in-loop -- polling
                 await Scripting.sleep(250);
-            console.log('REAL STATES: ' + ind._sessions.map(s => `${s.title}=${s.state}[${s.detail}]`).join(' | '));
+            }
+            console.log(`REAL STATES: ${ind._sessions.map(s => `${s.title}=${s.state}[${s.detail}]`).join(' | ')}`);
             console.log(`REAL LABEL: ${ind._label.text} | logout item sensitive=${ind._logoutAllItem.sensitive}`);
             ind.menu.open(true);
             await Scripting.sleep(600);

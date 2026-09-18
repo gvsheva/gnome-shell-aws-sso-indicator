@@ -60,17 +60,71 @@ sso_session = net-error
 sso_account_id = 7
 sso_role_name = R
 
+# A session whose only profile is for `aws sso login`: no account, no role,
+# so it cannot be probed with STS.
+[sso-session login-only]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile login-only]
+sso_session = login-only
+
+# The login-only profile comes first; the probe must use the full one.
+[sso-session mixed]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile mixed-login]
+sso_session = mixed
+
+[profile mixed]
+sso_session = mixed
+sso_account_id = 8
+sso_role_name = R
+
+# Looks probeable but the CLI rejects the profile.
+[sso-session unusable]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile unusable]
+sso_session = unusable
+sso_account_id = 9
+sso_role_name = R
+
+# The probe takes two seconds.
+[sso-session slow]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile slow]
+sso_session = slow
+sso_account_id = 10
+sso_role_name = R
+
+# botocore splits headers like a shell: this session is called `quoted name`.
+[sso-session "quoted name"] ; trailing comment
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile quoted]
+SSO_Session = quoted name
+sso_account_id = 11
+sso_role_name = R
+
 [profile legacy-a]
 sso_start_url = https://legacy.awsapps.com/start
 sso_region = eu-west-1
-sso_account_id = 8
+sso_account_id = 12
 sso_role_name = R
 
 [profile legacy-b]
 sso_start_url = https://legacy.awsapps.com/start
 sso_region = eu-west-1
-sso_account_id = 9
+sso_account_id = 13
 sso_role_name = R
 
 [profile plain]
 region = eu-north-1
+s3 =
+    max_concurrent_requests = 20

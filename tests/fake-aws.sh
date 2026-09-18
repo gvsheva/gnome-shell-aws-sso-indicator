@@ -2,17 +2,25 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 Gregory Shevchenko
 # Fake aws: STS returns a predefined result per profile; sso login/logout
-# simulate writing/removing the token cache.
+# simulate writing/removing the token cache. Every call is logged together
+# with the HOME and config it saw, so the tests can verify the probe HOME.
+. "$(dirname "$0")/lib.sh"
 log="$FAKE_AWS_LOG"; [ -n "$log" ] && echo "$(date +%T) HOME=$HOME CFG=$AWS_CONFIG_FILE :: $*" >> "$log"
 cache="$HOME/.aws/sso/cache"
-mk() { h=$(printf '%s' "$1" | sha1sum | cut -d' ' -f1); e=$(date -u -d "@$(( $(date +%s) + $2 ))" +%Y-%m-%dT%H:%M:%SZ); r=$(date -u -d "@$(( $(date +%s) + 8000000 ))" +%Y-%m-%dT%H:%M:%SZ); printf '{"startUrl":"https://x.awsapps.com/start#","region":"eu-west-1","accessToken":"t","expiresAt":"%s","refreshToken":"r","registrationExpiresAt":"%s"}\n' "$e" "$r" > "$cache/$h.json"; }
+refreshed() {
+    mk_token "$cache" "$1" 3600 8000000
+    mkdir -p "$HOME/.aws/cli/cache"; echo '{"Credentials":{}}' > "$HOME/.aws/cli/cache/deadbeef.json"
+    echo '{"UserId":"x","Account":"2","Arn":"arn:aws:sts::2:assumed-role/R/u"}'
+}
 case "$1 $2" in
   "sts get-caller-identity")
     profile=""; while [ $# -gt 0 ]; do [ "$1" = "--profile" ] && profile="$2"; shift; done
     case "$profile" in
-      refreshable) mk refreshable 3600; mkdir -p "$HOME/.aws/cli/cache"; echo '{"Credentials":{}}' > "$HOME/.aws/cli/cache/deadbeef.json"; echo '{"UserId":"x","Account":"2","Arn":"arn:aws:sts::2:assumed-role/R/u"}'; exit 0;;
+      refreshable|mixed) refreshed "$profile"; exit 0;;
+      slow) sleep 2; refreshed slow; exit 0;;
       dead) echo "Error when retrieving token from sso: Token has expired and refresh failed" >&2; exit 255;;
       net-error) echo "Could not connect to the endpoint URL: \"https://oidc.eu-west-1.amazonaws.com/token\"" >&2; exit 255;;
+      unusable) echo "Unable to locate credentials. You can configure credentials by running \"aws configure\"." >&2; exit 253;;
       *) echo "unexpected profile $profile" >&2; exit 1;;
     esac;;
   "sso login")
@@ -24,7 +32,7 @@ case "$1 $2" in
     echo ""
     sleep 3
     if [ "$sess" = "missing" ]; then echo "Error: simulated failure" >&2; exit 1; fi
-    mk "$sess" 3600
+    mk_token "$cache" "$sess" 3600 8000000
     echo "Successfully logged into Start URL: https://x.awsapps.com/start#"
     exit 0;;
   "sso logout")

@@ -9,7 +9,9 @@
 // with the refresh token for as long as the IdC session is alive, so an
 // expired expiresAt does not yet mean "login required". In that case
 // `aws sts get-caller-identity` is run: it either refreshes the token quietly
-// or confirms that the session has to be logged in again.
+// or confirms that the session has to be logged in again. Probes run one at
+// a time and only while the network is available — an offline refresh fails
+// exactly like a dead session would.
 //
 // The probe runs with a separate HOME (~/.cache/aws-sso-indicator/home) where
 // .aws/sso/cache is a symlink to the real token cache and .aws/cli/cache is
@@ -24,17 +26,20 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 
-import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
+import * as LoginManager from 'resource:///org/gnome/shell/misc/loginManager.js';
 
 import {
     AWS_CONFIG_PATH, AWS_CREDENTIALS_PATH, SSO_CACHE_DIR,
     discoverSessions, findAws, isNoent, readTextFile,
 } from './lib/awsConfig.js';
+import {classifyProbeOutput, classifyToken, isSameLocalDay, tokenFromCache} from './lib/state.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 Gio._promisify(Gio.Subprocess.prototype, 'wait_async');
@@ -55,55 +60,54 @@ function readLineUtf8(stream) {
 }
 
 const PROBE_HOME = GLib.build_filenamev([GLib.get_user_cache_dir(), 'aws-sso-indicator', 'home']);
+const PROBE_SSO_LINK = GLib.build_filenamev([PROBE_HOME, '.aws', 'sso', 'cache']);
 const PROBE_CLI_CACHE = GLib.build_filenamev([PROBE_HOME, '.aws', 'cli', 'cache']);
 
 const STS_TIMEOUT_SEC = 30;
+const LOGOUT_TIMEOUT_SEC = 60;
 const REFRESH_RETRY_SEC = 15 * 60;   // do not hit STS more often while the cache is unchanged
+const OFFLINE_RETRY_SEC = 60;        // …unless the CLI could not reach AWS at all
 const MONITOR_DEBOUNCE_MS = 1500;
-const TOKEN_MARGIN_SEC = 60;
+const MAX_LABEL_NAMES = 2;           // session names in the panel label before "+N"
 
 const STATES = {
-    ok:       {icon: 'emblem-ok-symbolic',            cls: 'aws-sso-ok'},
-    expired:  {icon: 'dialog-error-symbolic',         cls: 'aws-sso-bad'},
-    missing:  {icon: 'dialog-question-symbolic',      cls: 'aws-sso-bad'},
-    unknown:  {icon: 'dialog-warning-symbolic',       cls: 'aws-sso-warn'},
+    ok: {icon: 'emblem-ok-symbolic', cls: 'aws-sso-ok'},
+    expired: {icon: 'dialog-error-symbolic', cls: 'aws-sso-bad'},
+    missing: {icon: 'dialog-question-symbolic', cls: 'aws-sso-bad'},
+    unknown: {icon: 'dialog-warning-symbolic', cls: 'aws-sso-warn'},
     checking: {icon: 'emblem-synchronizing-symbolic', cls: 'aws-sso-busy'},
-    login:    {icon: 'emblem-synchronizing-symbolic', cls: 'aws-sso-busy'},
-    logout:   {icon: 'emblem-synchronizing-symbolic', cls: 'aws-sso-busy'},
+    login: {icon: 'emblem-synchronizing-symbolic', cls: 'aws-sso-busy'},
+    logout: {icon: 'emblem-synchronizing-symbolic', cls: 'aws-sso-busy'},
 };
 const NEEDS_LOGIN = new Set(['expired', 'missing']);
-
-function parseIsoUnix(text) {
-    if (!text)
-        return null;
-    return GLib.DateTime.new_from_iso8601(text, null)?.to_unix() ?? null;
-}
-
-function formatLocalTime(unix) {
-    return GLib.DateTime.new_from_unix_local(unix).format('%H:%M');
-}
+const TRANSIENT = new Set(['checking', 'login', 'logout']);
 
 function nowUnix() {
     return Math.floor(GLib.get_real_time() / 1e6);
 }
 
+function formatExpiry(unix) {
+    const format = isSameLocalDay(unix, nowUnix()) ? '%H:%M' : '%a %H:%M';
+    return GLib.DateTime.new_from_unix_local(unix).format(format);
+}
+
+// Returns null when there is no cache file and throws when it is unreadable.
+// The mtime (microseconds) identifies the file's content for the throttle
+// and for detecting that the file changed while a probe was running.
 function readToken(cacheKey) {
     const path = GLib.build_filenamev([SSO_CACHE_DIR, `${cacheKey}.json`]);
     const file = Gio.File.new_for_path(path);
     let info;
     try {
-        info = file.query_info('time::modified', Gio.FileQueryInfoFlags.NONE, null);
+        info = file.query_info('time::modified,time::modified-usec', Gio.FileQueryInfoFlags.NONE, null);
     } catch (e) {
         if (isNoent(e))
             return null;
         throw e;
     }
-    const data = JSON.parse(readTextFile(path));
-    return {
-        expiresAt: parseIsoUnix(data.expiresAt),
-        registrationExpiresAt: parseIsoUnix(data.registrationExpiresAt),
-        mtime: info.get_modification_date_time()?.to_unix() ?? 0,
-    };
+    const modified = info.get_modification_date_time();
+    const mtime = modified ? modified.to_unix_usec?.() ?? modified.to_unix() * 1e6 : 0;
+    return tokenFromCache(JSON.parse(readTextFile(path)), mtime);
 }
 
 // The role credentials cache in the probe HOME must be empty before a probe
@@ -123,15 +127,26 @@ function clearProbeCliCache() {
     }
 }
 
-// Prepares the probe HOME: the real SSO token cache through a symlink and an
-// empty role credentials cache. Returns the environment for aws.
+// Prepares the probe HOME: the real SSO token cache through a symlink (which
+// is recreated if it points anywhere else) and an empty role credentials
+// cache. Returns the environment for aws.
 function prepareProbeEnv() {
-    const ssoDir = GLib.build_filenamev([PROBE_HOME, '.aws', 'sso']);
-    GLib.mkdir_with_parents(ssoDir, 0o700);
-    const link = GLib.build_filenamev([ssoDir, 'cache']);
-    if (!GLib.file_test(link, GLib.FileTest.IS_SYMLINK))
-        Gio.File.new_for_path(link).make_symbolic_link(SSO_CACHE_DIR, null);
-
+    GLib.mkdir_with_parents(GLib.path_get_dirname(PROBE_SSO_LINK), 0o700);
+    const link = Gio.File.new_for_path(PROBE_SSO_LINK);
+    let target = null;
+    try {
+        const info = link.query_info('standard::type,standard::symlink-target',
+            Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
+        target = info.get_file_type() === Gio.FileType.SYMBOLIC_LINK ? info.get_symlink_target() : '';
+    } catch (e) {
+        if (!isNoent(e))
+            throw e;
+    }
+    if (target !== SSO_CACHE_DIR) {
+        if (target !== null)
+            link.delete(null);
+        link.make_symbolic_link(SSO_CACHE_DIR, null);
+    }
     clearProbeCliCache();
     return {
         HOME: PROBE_HOME,
@@ -140,46 +155,26 @@ function prepareProbeEnv() {
     };
 }
 
-function runProcess(argv, timeoutSec, env = {}) {
-    return new Promise(resolve => {
-        let proc;
-        try {
-            const launcher = new Gio.SubprocessLauncher({
-                flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE,
-            });
-            for (const [k, v] of Object.entries(env))
-                launcher.setenv(k, v, true);
-            proc = launcher.spawnv(argv);
-        } catch (e) {
-            resolve({ok: false, output: e.message});
-            return;
-        }
-        let timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, timeoutSec, () => {
-            timer = 0;
-            proc.force_exit();
-            return GLib.SOURCE_REMOVE;
-        });
-        proc.communicate_utf8_async(null, null).then(([output]) => {
-            resolve({ok: proc.get_successful(), output: output ?? ''});
-        }).catch(e => {
-            resolve({ok: false, output: e.message});
-        }).finally(() => {
-            if (timer)
-                GLib.source_remove(timer);
-        });
-    });
-}
-
 class Session {
     constructor(def) {
         Object.assign(this, def);
         this.state = 'checking';
         this.detail = '';
-        this.checking = false;      // an STS call is in flight
-        this.lastRefreshAttempt = 0;
+        this.checking = false;          // an STS probe is queued or running
+        this.retryAfter = 0;            // no new probe before this time (unix) while the cache is unchanged
         this.lastRefreshMtime = null;
+        this.lastVerdict = null;        // {state, detail} of the last finished probe
         this.loginProc = null;
+        this.loginNotification = null;
         this.onChange = null;
+    }
+
+    // Takes over a possibly changed definition from ~/.aws/config; a new
+    // probe profile or region deserves a fresh probe.
+    update(def) {
+        if (def.probeProfile !== this.probeProfile || def.region !== this.region)
+            this.retryAfter = 0;
+        Object.assign(this, def);
     }
 
     get title() {
@@ -209,9 +204,11 @@ class SessionItem extends PopupMenu.PopupBaseMenuItem {
             y_align: Clutter.ActorAlign.CENTER,
             opacity: 160,
         });
+        this._detail.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         this.add_child(this._icon);
         this.add_child(this._title);
         this.add_child(this._detail);
+        this.label_actor = this._title;
         this.update(session);
     }
 
@@ -220,6 +217,7 @@ class SessionItem extends PopupMenu.PopupBaseMenuItem {
         this._icon.icon_name = icon;
         this._icon.style_class = `popup-menu-icon ${cls}`;
         this._detail.text = session.detail;
+        this.accessible_name = session.detail ? `${session.title}: ${session.detail}` : session.title;
     }
 });
 
@@ -240,6 +238,7 @@ class Indicator extends PanelMenu.Button {
             style_class: 'aws-sso-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         box.add_child(this._icon);
         box.add_child(this._label);
         this.add_child(box);
@@ -247,11 +246,20 @@ class Indicator extends PanelMenu.Button {
         this._sessions = [];
         this._items = new Map();
         this._source = null;
+        this._aws = null;
+        this._labelMode = 'always';
         this._loggingOut = false;
+        this._destroyed = false;
         this._timerId = 0;
         this._debounceId = 0;
+        this._pendingReload = false;
+        this._pendingCheck = false;
+        this._pendingForce = false;
         this._monitors = [];
-        this._destroyed = false;
+        this._procs = new Set();          // probe and logout processes in flight
+        this._procTimeouts = new Set();   // their timeout sources
+        this._probeQueue = [];
+        this._probeRunning = false;
 
         // Menu layout: session rows (click = login), bulk actions,
         // then housekeeping.
@@ -284,11 +292,33 @@ class Indicator extends PanelMenu.Button {
                 this._checkAll();
         });
 
-        this._watch(AWS_CONFIG_PATH, false, () => this._reload({force: false}));
-        this._watch(SSO_CACHE_DIR, true, () => this._checkAll());
-        this._settingsChangedId = settings.connect('changed',
-            () => this._debounce(() => this._reload({force: false})));
-        this._reload({force: false});
+        this._watch(AWS_CONFIG_PATH, false, () => this._schedule({reload: true}));
+        this._watch(SSO_CACHE_DIR, true, () => this._schedule({check: true}));
+        this._settingsIds = [
+            settings.connect('changed::panel-label', () => {
+                this._labelMode = settings.get_string('panel-label');
+                this._render();
+            }),
+            settings.connect('changed::check-interval-minutes', () => this._restartTimer()),
+            settings.connect('changed::aws-path', () => this._schedule({reload: true})),
+            settings.connect('changed::hidden-sessions', () => this._schedule({reload: true})),
+        ];
+
+        // Probes are pointless offline; once the network is back (or the
+        // machine woke up) the sessions that could not be checked are
+        // checked again.
+        this._network = Gio.NetworkMonitor.get_default();
+        this._networkId = this._network.connect('network-changed', (_monitor, available) => {
+            if (available)
+                this._schedule({check: true, force: true});
+        });
+        this._loginManager = LoginManager.getLoginManager();
+        this._sleepId = this._loginManager.connect('prepare-for-sleep', (_manager, aboutToSuspend) => {
+            if (!aboutToSuspend)
+                this._schedule({check: true});
+        });
+
+        this._reload();
     }
 
     destroy() {
@@ -298,14 +328,33 @@ class Indicator extends PanelMenu.Button {
         if (this._debounceId)
             GLib.source_remove(this._debounceId);
         this._timerId = this._debounceId = 0;
-        for (const m of this._monitors)
-            m.cancel();
+        for (const id of this._procTimeouts)
+            GLib.source_remove(id);
+        this._procTimeouts.clear();
+        for (const monitor of this._monitors)
+            monitor.cancel();
         this._monitors = [];
-        if (this._settingsChangedId)
-            this._settings.disconnect(this._settingsChangedId);
-        this._settingsChangedId = 0;
-        for (const s of this._sessions)
-            s.onChange = null;   // a login in progress finishes on its own; we are gone
+        for (const id of this._settingsIds)
+            this._settings.disconnect(id);
+        this._settingsIds = [];
+        if (this._networkId)
+            this._network.disconnect(this._networkId);
+        if (this._sleepId)
+            this._loginManager.disconnect(this._sleepId);
+        this._networkId = this._sleepId = 0;
+        // Nothing started here outlives the extension: probes, a logout and
+        // a login in progress are killed (the login has to be repeated after
+        // the screen was locked).
+        for (const proc of this._procs)
+            proc.force_exit();
+        this._procs.clear();
+        this._probeQueue = [];
+        for (const s of this._sessions) {
+            s.loginProc?.force_exit();
+            s.onChange = null;
+        }
+        this._source?.destroy();
+        this._source = null;
         super.destroy();
     }
 
@@ -315,25 +364,74 @@ class Indicator extends PanelMenu.Button {
             const monitor = isDir
                 ? file.monitor_directory(Gio.FileMonitorFlags.NONE, null)
                 : file.monitor_file(Gio.FileMonitorFlags.NONE, null);
-            monitor.connect('changed', () => this._debounce(callback));
+            monitor.connect('changed', () => callback());
             this._monitors.push(monitor);
         } catch (e) {
             console.warn(`aws-sso-indicator: failed to monitor ${path}: ${e.message}`);
         }
     }
 
-    _debounce(callback) {
+    // Coalesces bursts of monitor and settings events into one action; a
+    // reload requested in the meantime is never lost (it includes a check).
+    _schedule({reload = false, check = false, force = false} = {}) {
+        this._pendingReload ||= reload;
+        this._pendingCheck ||= check;
+        this._pendingForce ||= force;
         if (this._debounceId)
             GLib.source_remove(this._debounceId);
         this._debounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, MONITOR_DEBOUNCE_MS, () => {
             this._debounceId = 0;
-            callback();
+            const reloadNow = this._pendingReload;
+            const checkNow = this._pendingCheck;
+            const forceNow = this._pendingForce;
+            this._pendingReload = this._pendingCheck = this._pendingForce = false;
+            if (reloadNow)
+                this._reload({force: forceNow});
+            else if (checkNow)
+                this._checkAll({force: forceNow});
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    // Re-read the settings and the session list (keeping logins in progress).
-    _reload({force}) {
+    // Runs a process with a timeout; the process is killed in destroy().
+    _runProcess(argv, timeoutSec, env = {}) {
+        return new Promise(resolve => {
+            let proc;
+            try {
+                const launcher = new Gio.SubprocessLauncher({
+                    flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE,
+                });
+                for (const [k, v] of Object.entries(env))
+                    launcher.setenv(k, v, true);
+                proc = launcher.spawnv(argv);
+            } catch (e) {
+                resolve({ok: false, output: e.message, timedOut: false});
+                return;
+            }
+            this._procs.add(proc);
+            let timedOut = false;
+            const timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, timeoutSec, () => {
+                this._procTimeouts.delete(timer);
+                timedOut = true;
+                proc.force_exit();
+                return GLib.SOURCE_REMOVE;
+            });
+            this._procTimeouts.add(timer);
+            proc.communicate_utf8_async(null, null).then(([output]) => {
+                resolve({ok: proc.get_successful(), output: output ?? '', timedOut});
+            }).catch(e => {
+                resolve({ok: false, output: e.message, timedOut});
+            }).finally(() => {
+                this._procs.delete(proc);
+                if (this._procTimeouts.delete(timer))
+                    GLib.source_remove(timer);
+            });
+        });
+    }
+
+    // Re-reads the settings and the session list. Session objects survive
+    // (state, throttle, login in progress); only their definitions change.
+    _reload({force = false} = {}) {
         this._aws = findAws(this._settings.get_string('aws-path'));
         this._labelMode = this._settings.get_string('panel-label');
         if (!this._aws)
@@ -351,12 +449,20 @@ class Indicator extends PanelMenu.Button {
         const previous = new Map(this._sessions.map(s => [s.cacheKey, s]));
         this._sessions = defs.map(def => {
             const old = previous.get(def.cacheKey);
-            if (old?.loginProc)
+            if (old) {
+                previous.delete(def.cacheKey);
+                old.update(def);
                 return old;
+            }
             const s = new Session(def);
             s.onChange = () => this._render();
             return s;
         });
+        for (const dropped of previous.values()) {
+            dropped.onChange = null;
+            dropped.loginProc?.force_exit();
+        }
+        this._probeQueue = this._probeQueue.filter(s => this._sessions.includes(s));
 
         this._sessionSection.removeAll();
         this._items.clear();
@@ -367,11 +473,17 @@ class Indicator extends PanelMenu.Button {
             this._items.set(s, item);
         }
         if (!this._sessions.length) {
-            const empty = new PopupMenu.PopupMenuItem(_('No SSO sessions in ~/.aws/config'));
+            const empty = new PopupMenu.PopupMenuItem(_('No SSO sessions in %s').format(AWS_CONFIG_PATH));
             empty.setSensitive(false);
             this._sessionSection.addMenuItem(empty);
         }
 
+        this._restartTimer();
+        this._render();
+        this._checkAll({force});
+    }
+
+    _restartTimer() {
         if (this._timerId)
             GLib.source_remove(this._timerId);
         const minutes = Math.max(1, this._settings.get_int('check-interval-minutes'));
@@ -379,18 +491,30 @@ class Indicator extends PanelMenu.Button {
             this._checkAll();
             return GLib.SOURCE_CONTINUE;
         });
-
-        this._render();
-        this._checkAll({force});
     }
 
     _checkAll({force = false} = {}) {
-        for (const s of this._sessions)
-            this._checkSession(s, force).catch(e => console.error(`aws-sso-indicator: ${s.name}: ${e.message}`));
+        for (const s of this._sessions) {
+            try {
+                this._checkSession(s, {force});
+            } catch (e) {
+                console.error(`aws-sso-indicator: ${s.name}: ${e.message}`);
+            }
+        }
     }
 
-    async _checkSession(s, force) {
-        if (s.loginProc || s.checking || this._loggingOut)
+    _offline() {
+        if (!this._network.network_available)
+            return true;
+        const connectivity = this._network.connectivity;
+        return connectivity === Gio.NetworkConnectivity.LOCAL ||
+            connectivity === Gio.NetworkConnectivity.PORTAL;
+    }
+
+    // Decides the state from the token cache and queues an STS probe when
+    // only the CLI can tell whether the expired token is still refreshable.
+    _checkSession(s, {force = false} = {}) {
+        if (s.loginProc || this._loggingOut)
             return;
 
         const now = nowUnix();
@@ -401,63 +525,132 @@ class Indicator extends PanelMenu.Button {
             s.setState('unknown', _('cache: %s').format(e.message));
             return;
         }
-        if (!token) {
-            s.setState('missing', _('no token'));
-            return;
-        }
-        if (token.expiresAt && token.expiresAt > now + TOKEN_MARGIN_SEC) {
-            s.setState('ok', _('token until %s').format(formatLocalTime(token.expiresAt)));
+        const verdict = classifyToken(token, now);
+        if (verdict) {
+            s.setState(verdict.state, this._tokenDetail(verdict.state, token));
             return;
         }
 
-        // The access token has expired. The refresh token is certainly dead
-        // once registrationExpiresAt has passed; otherwise let the CLI try
-        // to refresh.
-        if (token.registrationExpiresAt && token.registrationExpiresAt < now) {
+        // The access token has expired; the CLI may be able to refresh it.
+        if (s.checking)
+            return;   // the probe in flight re-reads the cache when it is done
+        if (!s.probeProfile || !this._aws) {
             s.setState('expired', _('login required'));
             return;
         }
-        if (!s.profiles.length || !this._aws) {
-            s.setState('expired', _('login required'));
+        if (this._offline()) {
+            s.setState('unknown', _('no network'));
             return;
         }
-        const alreadyTried = s.lastRefreshMtime === token.mtime &&
-            now - s.lastRefreshAttempt < REFRESH_RETRY_SEC;
-        if (alreadyTried && !force)
+        const alreadyTried = s.lastRefreshMtime === token.mtime && now < s.retryAfter;
+        if (alreadyTried && !force) {
+            // Keep the verdict of the last probe; a login or logout that
+            // ended in a transient state falls back to it as well.
+            if (TRANSIENT.has(s.state))
+                s.setState(s.lastVerdict?.state ?? 'expired', s.lastVerdict?.detail ?? _('login required'));
             return;
+        }
 
-        s.lastRefreshAttempt = now;
+        s.retryAfter = now + REFRESH_RETRY_SEC;
         s.lastRefreshMtime = token.mtime;
         s.checking = true;
         s.setState('checking', _('checking…'));
+        this._probeQueue.push(s);
+        this._drainProbes().catch(logError);
+    }
 
-        const argv = [this._aws, 'sts', 'get-caller-identity', '--profile', s.profiles[0], '--output', 'json'];
-        if (s.region)
-            argv.push('--region', s.region);
-        let ok, output;
+    _tokenDetail(state, token) {
+        switch (state) {
+        case 'ok':
+            return token.expiresAt ? _('token until %s').format(formatExpiry(token.expiresAt)) : _('session alive');
+        case 'missing':
+            return _('no token');
+        default:
+            return _('login required');
+        }
+    }
+
+    // One probe at a time: every `aws` is a Python process, and the probes
+    // share the probe HOME.
+    async _drainProbes() {
+        if (this._probeRunning)
+            return;
+        this._probeRunning = true;
         try {
-            ({ok, output} = await runProcess(argv, STS_TIMEOUT_SEC, prepareProbeEnv()));
+            while (this._probeQueue.length && !this._destroyed) {
+                // eslint-disable-next-line no-await-in-loop -- sequential by design
+                await this._probe(this._probeQueue.shift());
+            }
+        } finally {
+            this._probeRunning = false;
+        }
+    }
+
+    async _probe(s) {
+        let result;
+        try {
+            const env = prepareProbeEnv();
+            const argv = [this._aws, 'sts', 'get-caller-identity', '--profile', s.probeProfile, '--output', 'json'];
+            if (s.region)
+                argv.push('--region', s.region);
+            result = await this._runProcess(argv, STS_TIMEOUT_SEC, env);
         } catch (e) {
-            ok = false;
-            output = e.message;
+            result = {setupError: e.message};
         } finally {
             s.checking = false;
             clearProbeCliCache();
         }
-        if (this._destroyed || s.loginProc)
+        if (this._destroyed || !this._sessions.includes(s) || s.loginProc || this._loggingOut)
             return;
 
-        if (ok) {
-            const fresh = readToken(s.cacheKey);
-            s.setState('ok', fresh?.expiresAt ? _('token until %s').format(formatLocalTime(fresh.expiresAt)) : 'OK');
+        if (result.setupError) {
+            s.retryAfter = 0;   // not a verdict about the session: try again next time
+            s.setState('unknown', _('probe failed: %s').format(result.setupError));
+            console.warn(`aws-sso-indicator: ${s.name}: probe setup failed: ${result.setupError}`);
             return;
         }
-        const lastLine = output.trim().split('\n').filter(l => l.trim()).pop() ?? '';
-        if (/expired|refresh failed|does not exist|Error loading SSO Token|sso login|invalid_grant|UnauthorizedException/i.test(lastLine))
-            s.setState('expired', _('login required'));
-        else
-            s.setState('unknown', lastLine.slice(0, 40) || _('check failed'));
-        console.log(`aws-sso-indicator: ${s.name}: ${lastLine}`);
+
+        // Whatever happened meanwhile — the refresh itself, a login in a
+        // terminal, a logout — is in the cache file, and a changed file wins
+        // over the probe's verdict.
+        let fresh;
+        try {
+            fresh = readToken(s.cacheKey);
+        } catch (e) {
+            s.setState('unknown', _('cache: %s').format(e.message));
+            return;
+        }
+        if ((fresh?.mtime ?? null) !== s.lastRefreshMtime) {
+            this._checkSession(s);
+            return;
+        }
+
+        const {result: kind, message} = classifyProbeOutput(result);
+        let verdict;
+        switch (kind) {
+        case 'ok':
+            verdict = {state: 'ok', detail: _('session alive')};
+            break;
+        case 'expired':
+            verdict = {state: 'expired', detail: _('login required')};
+            break;
+        case 'offline':
+            s.retryAfter = nowUnix() + OFFLINE_RETRY_SEC;   // the network monitor did not notice: retry soon
+            verdict = {state: 'unknown', detail: _('no network')};
+            break;
+        case 'timeout':
+            verdict = {state: 'unknown', detail: _('timed out')};
+            break;
+        case 'unusable-profile':
+            verdict = {state: 'unknown', detail: _('profile %s cannot be checked').format(s.probeProfile)};
+            break;
+        default:
+            verdict = {state: 'unknown', detail: message.slice(0, 60) || _('check failed')};
+        }
+        s.lastVerdict = verdict;
+        s.setState(verdict.state, verdict.detail);
+        if (kind !== 'ok')
+            console.log(`aws-sso-indicator: ${s.name}: ${kind}: ${message}`);
     }
 
     async _login(s) {
@@ -465,7 +658,8 @@ class Indicator extends PanelMenu.Button {
             s.loginProc.force_exit();   // a second click cancels
             return;
         }
-        if (this._loggingOut)
+        // One login at a time: each one opens the browser.
+        if (this._loggingOut || this._sessions.some(o => o.loginProc))
             return;
         if (!this._aws) {
             this._notify(_('%s: aws binary not found').format(s.name),
@@ -493,21 +687,34 @@ class Indicator extends PanelMenu.Button {
         const lines = [];
         let urlShown = false;
         for (;;) {
-            let line = null;
+            let line;
             try {
+                // eslint-disable-next-line no-await-in-loop -- the output is a stream
                 line = await readLineUtf8(stream);
             } catch (e) {
+                if (e instanceof GLib.Error && e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.INVALID_DATA))
+                    continue;   // a line that is not UTF-8 is skipped; the stream stays usable
+                // An I/O error: close our end so that the CLI cannot block
+                // on a full pipe, then wait for it.
+                try {
+                    stream.close(null);
+                } catch {
+                    // already closed
+                }
                 break;
             }
             if (line === null)
                 break;
             lines.push(line);
             const url = line.match(/https?:\/\/\S+/)?.[0];
-            if (url && !urlShown && /\/authorize\?|user_code=/.test(url)) {
+            if (url && !urlShown && /\/authorize\?|user_code=/.test(url) && !this._destroyed) {
                 urlShown = true;
-                this._notify(_('%s: confirm the login in the browser').format(s.name),
+                s.loginNotification = this._notify(_('%s: confirm the login in the browser').format(s.name),
                     _('If the page did not open by itself, press the button'),
                     {label: _('Open page'), uri: url});
+                s.loginNotification.connect('destroy', () => {
+                    s.loginNotification = null;
+                });
             }
         }
         try {
@@ -516,6 +723,7 @@ class Indicator extends PanelMenu.Button {
             console.warn(`aws-sso-indicator: wait ${s.name}: ${e.message}`);
         }
         s.loginProc = null;
+        s.loginNotification?.destroy();   // the authorization URL is single-use
         if (this._destroyed)
             return;
 
@@ -526,18 +734,19 @@ class Indicator extends PanelMenu.Button {
             this._notify(_('%s: login failed').format(s.name), tail || _('exit code %d').format(proc.get_exit_status()));
         console.log(`aws-sso-indicator: login ${s.name}: ${proc.get_successful() ? 'ok' : 'failed'}`);
 
-        s.setState('checking', _('checking…'));
-        await this._checkSession(s, true);
+        this._checkSession(s);
     }
 
     async _logoutAll() {
-        if (this._loggingOut || !this._aws || this._sessions.some(s => s.loginProc))
+        // A probe in flight could write a refreshed token back after the
+        // logout deleted the cache — wait for it.
+        if (this._loggingOut || !this._aws || this._sessions.some(s => s.loginProc || s.checking))
             return;
         this._loggingOut = true;
         for (const s of this._sessions)
             s.setState('logout', _('logging out…'));
 
-        const {ok, output} = await runProcess([this._aws, 'sso', 'logout'], 60);
+        const {ok, output} = await this._runProcess([this._aws, 'sso', 'logout'], LOGOUT_TIMEOUT_SEC);
         this._loggingOut = false;
         if (this._destroyed)
             return;
@@ -552,9 +761,16 @@ class Indicator extends PanelMenu.Button {
     }
 
     async _loginAll() {
-        for (const s of this._sessions) {
+        // Look the sessions up again on every step: a reload may have
+        // replaced the list in the meantime.
+        const keys = this._sessions.filter(s => NEEDS_LOGIN.has(s.state)).map(s => s.cacheKey);
+        for (const key of keys) {
+            const s = this._sessions.find(o => o.cacheKey === key);
+            if (!s || this._destroyed)
+                break;
             if (!NEEDS_LOGIN.has(s.state) || s.loginProc)
                 continue;
+            // eslint-disable-next-line no-await-in-loop -- one browser flow at a time
             await this._login(s);
             if (this._destroyed || NEEDS_LOGIN.has(s.state))
                 break;   // failed or cancelled — do not continue
@@ -568,8 +784,10 @@ class Indicator extends PanelMenu.Button {
             item.update(s);
 
         const bad = this._sessions.filter(s => NEEDS_LOGIN.has(s.state));
-        const busy = this._sessions.some(s => s.state === 'checking' || s.state === 'login');
+        const busy = this._sessions.some(s => TRANSIENT.has(s.state));
         const unknown = this._sessions.some(s => s.state === 'unknown');
+        const anyLogin = this._sessions.some(s => s.loginProc);
+        const anyChecking = this._sessions.some(s => s.checking);
 
         let cls;
         if (!this._sessions.length)
@@ -583,13 +801,22 @@ class Indicator extends PanelMenu.Button {
         else
             cls = 'aws-sso-ok';
         this._icon.style_class = `system-status-icon ${cls}`;
-        this._label.text = bad.length ? `AWS · ${bad.map(s => s.name).join(', ')}` : 'AWS';
+        this._icon.icon_name = bad.length ? 'dialog-warning-symbolic' : 'dialog-password-symbolic';
+
+        const names = bad.slice(0, MAX_LABEL_NAMES).map(s => s.name);
+        if (bad.length > MAX_LABEL_NAMES)
+            names.push(`+${bad.length - MAX_LABEL_NAMES}`);
+        this._label.text = bad.length ? `AWS · ${names.join(', ')}` : 'AWS';
         this._label.visible = this._labelMode === 'always' ||
             this._labelMode === 'problems' && bad.length > 0;
-        this._loginAllItem.setSensitive(bad.length > 0 && !!this._aws && !this._loggingOut);
+        this.accessible_name = bad.length
+            ? ngettext('AWS SSO: %d session needs login', 'AWS SSO: %d sessions need login', bad.length).format(bad.length)
+            : _('AWS SSO: no login required');
+
+        this._loginAllItem.setSensitive(bad.length > 0 && !!this._aws && !this._loggingOut && !anyLogin);
         const anyToken = this._sessions.some(s => s.state !== 'missing' && s.state !== 'logout');
         this._logoutAllItem.setSensitive(anyToken && !!this._aws && !this._loggingOut &&
-            !this._sessions.some(s => s.loginProc));
+            !anyLogin && !anyChecking);
     }
 
     _notify(title, body, action = null) {
@@ -609,13 +836,14 @@ class Indicator extends PanelMenu.Button {
         if (action) {
             notification.addAction(action.label, () => {
                 try {
-                    Gio.AppInfo.launch_default_for_uri(action.uri, null);
+                    Gio.AppInfo.launch_default_for_uri(action.uri, global.create_app_launch_context(0, -1));
                 } catch (e) {
                     console.warn(`aws-sso-indicator: failed to open ${action.uri}: ${e.message}`);
                 }
             });
         }
         this._source.addNotification(notification);
+        return notification;
     }
 });
 

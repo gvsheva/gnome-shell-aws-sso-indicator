@@ -1,3 +1,5 @@
 schemas/gschemas.compiled
 locale/
 *.shell-extension.zip
+po/*.pot.new
+node_modules/
