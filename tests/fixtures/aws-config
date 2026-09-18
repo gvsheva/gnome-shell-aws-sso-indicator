@@ -1,0 +1,76 @@
+# comment
+[sso-session ok-by-file]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile ok-by-file]
+sso_session = ok-by-file
+sso_account_id = 1
+sso_role_name = R
+region = eu-west-1
+
+[sso-session refreshable]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile refreshable]
+sso_session = refreshable
+sso_account_id = 2
+sso_role_name = R
+region = eu-west-1
+
+[profile refreshable-second]
+sso_session = refreshable
+sso_account_id = 3
+sso_role_name = R
+
+[sso-session dead]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile dead]
+sso_session = dead
+sso_account_id = 4
+sso_role_name = R
+
+[sso-session reg-expired]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile reg-expired]
+sso_session = reg-expired
+sso_account_id = 5
+sso_role_name = R
+
+[sso-session missing]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile missing]
+sso_session = missing
+sso_account_id = 6
+sso_role_name = R
+
+[sso-session net-error]
+sso_start_url = https://x.awsapps.com/start#
+sso_region = eu-west-1
+
+[profile net-error]
+sso_session = net-error
+sso_account_id = 7
+sso_role_name = R
+
+[profile legacy-a]
+sso_start_url = https://legacy.awsapps.com/start
+sso_region = eu-west-1
+sso_account_id = 8
+sso_role_name = R
+
+[profile legacy-b]
+sso_start_url = https://legacy.awsapps.com/start
+sso_region = eu-west-1
+sso_account_id = 9
+sso_role_name = R
+
+[profile plain]
+region = eu-north-1

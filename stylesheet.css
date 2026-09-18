@@ -1,0 +1,6 @@
+.aws-sso-ok { color: #2ec27e; }
+.aws-sso-bad { color: #ed333b; }
+.aws-sso-warn { color: #f5c211; }
+.aws-sso-busy { color: #62a0ea; }
+.aws-sso-label { padding-left: 2px; }
+.aws-sso-detail { font-size: 90%; padding-left: 16px; }

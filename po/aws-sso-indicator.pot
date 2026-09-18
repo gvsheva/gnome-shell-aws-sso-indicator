@@ -1,0 +1,206 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the aws-sso-indicator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: aws-sso-indicator\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-18 10:51+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extension.js:262
+msgid "Log in to all expired sessions"
+msgstr ""
+
+#: extension.js:268
+msgid "Log out of all sessions"
+msgstr ""
+
+#: extension.js:274
+msgid "Check again"
+msgstr ""
+
+#: extension.js:278
+msgid "Preferences…"
+msgstr ""
+
+#: extension.js:370
+msgid "No SSO sessions in ~/.aws/config"
+msgstr ""
+
+#: extension.js:401
+#, javascript-format
+msgid "cache: %s"
+msgstr ""
+
+#: extension.js:405
+msgid "no token"
+msgstr ""
+
+#: extension.js:409 extension.js:452
+#, javascript-format
+msgid "token until %s"
+msgstr ""
+
+#: extension.js:417 extension.js:421 extension.js:457
+msgid "login required"
+msgstr ""
+
+#: extension.js:432 extension.js:529
+msgid "checking…"
+msgstr ""
+
+#: extension.js:459
+msgid "check failed"
+msgstr ""
+
+#: extension.js:471
+#, javascript-format
+msgid "%s: aws binary not found"
+msgstr ""
+
+#: extension.js:472
+msgid "Set the path in the extension preferences"
+msgstr ""
+
+#: extension.js:483
+#, javascript-format
+msgid "%s: failed to start aws"
+msgstr ""
+
+#: extension.js:487
+msgid "logging in… (click to cancel)"
+msgstr ""
+
+#: extension.js:508
+#, javascript-format
+msgid "%s: confirm the login in the browser"
+msgstr ""
+
+#: extension.js:509
+msgid "If the page did not open by itself, press the button"
+msgstr ""
+
+#: extension.js:510
+msgid "Open page"
+msgstr ""
+
+#: extension.js:524
+#, javascript-format
+msgid "%s: logged in"
+msgstr ""
+
+#: extension.js:526
+#, javascript-format
+msgid "%s: login failed"
+msgstr ""
+
+#: extension.js:526
+#, javascript-format
+msgid "exit code %d"
+msgstr ""
+
+#: extension.js:538
+msgid "logging out…"
+msgstr ""
+
+#: extension.js:547
+msgid "Logged out of all SSO sessions"
+msgstr ""
+
+#: extension.js:549
+msgid "Logout failed"
+msgstr ""
+
+#: extension.js:549
+msgid "aws sso logout exited with an error"
+msgstr ""
+
+#: prefs.js:32
+msgid "Sessions"
+msgstr ""
+
+#: prefs.js:33
+#, javascript-format
+msgid "SSO sessions from %s. Disabled sessions are neither shown nor checked."
+msgstr ""
+
+#: prefs.js:45
+msgid "Failed to read the AWS CLI config"
+msgstr ""
+
+#: prefs.js:45
+msgid "No SSO sessions found"
+msgstr ""
+
+#: prefs.js:46
+msgid "Add an [sso-session …] section to the AWS CLI config"
+msgstr ""
+
+#: prefs.js:56
+#, javascript-format
+msgid "profiles: %s"
+msgstr ""
+
+#: prefs.js:56
+msgid "no profiles"
+msgstr ""
+
+#: prefs.js:75
+msgid "Checking"
+msgstr ""
+
+#: prefs.js:77
+#, javascript-format
+msgid "Leave the path empty to detect aws automatically (currently: %s)."
+msgstr ""
+
+#: prefs.js:78
+msgid ""
+"Leave the path empty to detect aws automatically; aws is currently not found."
+msgstr ""
+
+#: prefs.js:82
+msgid "Check interval"
+msgstr ""
+
+#: prefs.js:83
+msgid "minutes"
+msgstr ""
+
+#: prefs.js:98
+msgid "Path to aws"
+msgstr ""
+
+#: prefs.js:106
+msgid "Panel"
+msgstr ""
+
+#: prefs.js:111
+msgid "Always"
+msgstr ""
+
+#: prefs.js:112
+msgid "Only when login is required"
+msgstr ""
+
+#: prefs.js:113
+msgid "Never"
+msgstr ""
+
+#: prefs.js:116
+msgid "Label next to the icon"
+msgstr ""
+
+#: prefs.js:117
+msgid "“AWS” or the list of sessions that need login"
+msgstr ""

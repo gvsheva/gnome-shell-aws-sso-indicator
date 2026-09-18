@@ -1,0 +1,206 @@
+# Ukrainian translation of AWS SSO Indicator.
+# Copyright (C) 2026 Gregory Shevchenko
+# This file is distributed under the same license as the aws-sso-indicator package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: aws-sso-indicator\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-18 10:51+0300\n"
+"PO-Revision-Date: 2026-09-17 19:30+0300\n"
+"Last-Translator: Gregory Shevchenko\n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: extension.js:262
+msgid "Log in to all expired sessions"
+msgstr "Увійти в усі прострочені"
+
+#: extension.js:268
+msgid "Log out of all sessions"
+msgstr "Вийти з усіх сесій"
+
+#: extension.js:274
+msgid "Check again"
+msgstr "Перевірити знову"
+
+#: extension.js:278
+msgid "Preferences…"
+msgstr "Налаштування…"
+
+#: extension.js:370
+msgid "No SSO sessions in ~/.aws/config"
+msgstr "У ~/.aws/config немає SSO-сесій"
+
+#: extension.js:401
+#, javascript-format
+msgid "cache: %s"
+msgstr "кеш: %s"
+
+#: extension.js:405
+msgid "no token"
+msgstr "немає токена"
+
+#: extension.js:409 extension.js:452
+#, javascript-format
+msgid "token until %s"
+msgstr "токен до %s"
+
+#: extension.js:417 extension.js:421 extension.js:457
+msgid "login required"
+msgstr "потрібен логін"
+
+#: extension.js:432 extension.js:529
+msgid "checking…"
+msgstr "перевірка…"
+
+#: extension.js:459
+msgid "check failed"
+msgstr "помилка перевірки"
+
+#: extension.js:471
+#, javascript-format
+msgid "%s: aws binary not found"
+msgstr "%s: бінарник aws не знайдено"
+
+#: extension.js:472
+msgid "Set the path in the extension preferences"
+msgstr "Вкажіть шлях у налаштуваннях розширення"
+
+#: extension.js:483
+#, javascript-format
+msgid "%s: failed to start aws"
+msgstr "%s: не вдалося запустити aws"
+
+#: extension.js:487
+msgid "logging in… (click to cancel)"
+msgstr "вхід… (клік — скасувати)"
+
+#: extension.js:508
+#, javascript-format
+msgid "%s: confirm the login in the browser"
+msgstr "%s: підтвердьте вхід у браузері"
+
+#: extension.js:509
+msgid "If the page did not open by itself, press the button"
+msgstr "Якщо сторінка не відкрилася сама — натисніть кнопку"
+
+#: extension.js:510
+msgid "Open page"
+msgstr "Відкрити сторінку"
+
+#: extension.js:524
+#, javascript-format
+msgid "%s: logged in"
+msgstr "%s: вхід виконано"
+
+#: extension.js:526
+#, javascript-format
+msgid "%s: login failed"
+msgstr "%s: вхід не вдався"
+
+#: extension.js:526
+#, javascript-format
+msgid "exit code %d"
+msgstr "код завершення %d"
+
+#: extension.js:538
+msgid "logging out…"
+msgstr "вихід…"
+
+#: extension.js:547
+msgid "Logged out of all SSO sessions"
+msgstr "Вихід з усіх SSO-сесій виконано"
+
+#: extension.js:549
+msgid "Logout failed"
+msgstr "Вихід не вдався"
+
+#: extension.js:549
+msgid "aws sso logout exited with an error"
+msgstr "aws sso logout завершився з помилкою"
+
+#: prefs.js:32
+msgid "Sessions"
+msgstr "Сесії"
+
+#: prefs.js:33
+#, javascript-format
+msgid "SSO sessions from %s. Disabled sessions are neither shown nor checked."
+msgstr "SSO-сесії з %s. Вимкнені не показуються і не перевіряються."
+
+#: prefs.js:45
+msgid "Failed to read the AWS CLI config"
+msgstr "Не вдалося прочитати конфіг AWS CLI"
+
+#: prefs.js:45
+msgid "No SSO sessions found"
+msgstr "SSO-сесій не знайдено"
+
+#: prefs.js:46
+msgid "Add an [sso-session …] section to the AWS CLI config"
+msgstr "Додайте секцію [sso-session …] у конфіг AWS CLI"
+
+#: prefs.js:56
+#, javascript-format
+msgid "profiles: %s"
+msgstr "профілі: %s"
+
+#: prefs.js:56
+msgid "no profiles"
+msgstr "профілів немає"
+
+#: prefs.js:75
+msgid "Checking"
+msgstr "Перевірка"
+
+#: prefs.js:77
+#, javascript-format
+msgid "Leave the path empty to detect aws automatically (currently: %s)."
+msgstr "Порожній шлях — автоматичний пошук aws (зараз: %s)."
+
+#: prefs.js:78
+msgid ""
+"Leave the path empty to detect aws automatically; aws is currently not found."
+msgstr "Порожній шлях — автоматичний пошук aws; зараз aws не знайдено."
+
+#: prefs.js:82
+msgid "Check interval"
+msgstr "Інтервал перевірки"
+
+#: prefs.js:83
+msgid "minutes"
+msgstr "хвилин"
+
+#: prefs.js:98
+msgid "Path to aws"
+msgstr "Шлях до aws"
+
+#: prefs.js:106
+msgid "Panel"
+msgstr "Панель"
+
+#: prefs.js:111
+msgid "Always"
+msgstr "Завжди"
+
+#: prefs.js:112
+msgid "Only when login is required"
+msgstr "Лише коли потрібен логін"
+
+#: prefs.js:113
+msgid "Never"
+msgstr "Ніколи"
+
+#: prefs.js:116
+msgid "Label next to the icon"
+msgstr "Підпис поруч з іконкою"
+
+#: prefs.js:117
+msgid "“AWS” or the list of sessions that need login"
+msgstr "«AWS» або перелік сесій, яким потрібен логін"

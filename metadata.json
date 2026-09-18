@@ -1,0 +1,13 @@
+{
+  "uuid": "aws-sso-indicator@gvsheva",
+  "name": "AWS SSO Indicator",
+  "description": "State of AWS SSO sessions from ~/.aws/config in the panel; click a session to run aws sso login",
+  "shell-version": [
+    "48",
+    "49",
+    "50"
+  ],
+  "version": 1,
+  "settings-schema": "org.gnome.shell.extensions.aws-sso-indicator",
+  "gettext-domain": "aws-sso-indicator"
+}

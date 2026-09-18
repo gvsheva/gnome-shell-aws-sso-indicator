@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.aws-sso-indicator" path="/org/gnome/shell/extensions/aws-sso-indicator/">
+    <key name="hidden-sessions" type="as">
+      <default>[]</default>
+      <summary>SSO sessions that are neither shown nor checked</summary>
+    </key>
+    <key name="check-interval-minutes" type="i">
+      <range min="1" max="120"/>
+      <default>5</default>
+      <summary>State check interval, minutes</summary>
+    </key>
+    <key name="aws-path" type="s">
+      <default>''</default>
+      <summary>Path to the aws binary; empty means automatic lookup</summary>
+    </key>
+    <key name="panel-label" type="s">
+      <choices>
+        <choice value="always"/>
+        <choice value="problems"/>
+        <choice value="never"/>
+      </choices>
+      <default>'always'</default>
+      <summary>When to show the text label next to the panel icon</summary>
+    </key>
+  </schema>
+</schemalist>
