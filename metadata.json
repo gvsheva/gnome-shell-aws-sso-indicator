@@ -1,7 +1,7 @@
 {
   "uuid": "aws-sso-indicator@gvsheva",
   "name": "AWS SSO Indicator",
-  "description": "State of AWS SSO sessions from ~/.aws/config in the panel; click a session to run aws sso login",
+  "description": "State of AWS SSO (IAM Identity Center) sessions from ~/.aws/config in the panel: log in with a click, open the AWS console for a profile, open the access portal, log out of one session, get notified when a session needs a login. Copies AWS_PROFILE=<profile> to the clipboard on request.",
   "shell-version": [
     "48",
     "49",

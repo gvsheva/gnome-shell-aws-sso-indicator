@@ -17,6 +17,7 @@ case "$1 $2" in
     profile=""; while [ $# -gt 0 ]; do [ "$1" = "--profile" ] && profile="$2"; shift; done
     case "$profile" in
       refreshable|mixed) refreshed "$profile"; exit 0;;
+      ok-by-file) echo '{"UserId":"x","Account":"1","Arn":"arn:aws:sts::1:assumed-role/R/u"}'; exit 0;;
       slow) sleep 2; refreshed slow; exit 0;;
       dead) echo "Error when retrieving token from sso: Token has expired and refresh failed" >&2; exit 255;;
       net-error) echo "Could not connect to the endpoint URL: \"https://oidc.eu-west-1.amazonaws.com/token\"" >&2; exit 255;;
@@ -35,6 +36,12 @@ case "$1 $2" in
     mk_token "$cache" "$sess" 3600 8000000
     echo "Successfully logged into Start URL: https://x.awsapps.com/start#"
     exit 0;;
+  "configure export-credentials")
+    profile=""; while [ $# -gt 0 ]; do [ "$1" = "--profile" ] && profile="$2"; shift; done
+    case "$profile" in
+      dead) echo "Unable to retrieve credentials: Error when retrieving token from sso: Token has expired and refresh failed" >&2; exit 255;;
+      *) printf '{"Version":1,"AccessKeyId":"AKIAFAKE%s","SecretAccessKey":"secret-%s","SessionToken":"token-%s","Expiration":"%s"}\n' "$profile" "$profile" "$profile" "$(iso_in 3600)"; exit 0;;
+    esac;;
   "sso logout")
     sleep 2
     rm -f "$HOME/.aws/sso/cache/"*.json "$HOME/.aws/cli/cache/"*.json

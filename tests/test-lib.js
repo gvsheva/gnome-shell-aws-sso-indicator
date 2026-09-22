@@ -8,11 +8,14 @@ import Gio from 'gi://Gio';
 import System from 'system';
 
 import {
-    discoverSessions, expandPath, findAws, parseIni, resolveAwsPath, sha1, splitHeader,
+    AWS_CONFIG_PATH, CLI_CACHE_DIR, discoverSessions, expandPath, findAws, getConfigPath,
+    getCredentialsPath, parseIni, resolveAwsPath, roleCredentialsCacheFiles, roleCredentialsCacheKey,
+    sha1, splitHeader,
 } from '../lib/awsConfig.js';
 import {
-    TOKEN_MARGIN_SEC, classifyProbeOutput, classifyToken, isSameLocalDay, lastNonEmptyLine,
-    parseIsoUnix, tokenFromCache,
+    TOKEN_MARGIN_SEC, classifyProbeOutput, classifyToken, consoleDestination, extractUserCode,
+    isSameLocalDay, lastNonEmptyLine, parseIsoUnix, parseStsIdentity, partitionOf, portalEndpoint,
+    signinEndpoint, signinUrl, splitDuration, tokenFromCache,
 } from '../lib/state.js';
 
 let failures = 0;
@@ -130,6 +133,14 @@ eq(splitHeader('profile "open'), null, 'unbalanced quote');
     eq(legacy.loginArgs, ['--profile', 'old-a'], 'legacy login uses the first profile');
     eq(legacy.probeProfile, 'old-a', 'legacy probe profile');
     eq(legacy.region, 'us-east-1', 'legacy region');
+    eq(corp.legacy, false, 'sso-session is not legacy');
+    eq(legacy.legacy, true, 'start-url group is legacy');
+    eq(corp.profileDetails.map(p => p.name), corp.profiles, 'profile details in profile order');
+    eq(corp.profileDetails[2], {name: 'corp-admin', accountId: '1', roleName: 'Admin', region: null}, 'profile details carry account and role');
+    eq(corp.profileDetails[0], {name: 'corp', accountId: null, roleName: null, region: null}, 'login-only profile has no account');
+    eq(legacy.profileDetails[0].region, null, 'profile region is the profile\'s own region key');
+    eq(roleCredentialsCacheFiles(corp).length, 3, 'one credentials cache file per profile with account and role');
+    check(roleCredentialsCacheFiles(corp).every(f => f.startsWith(`${CLI_CACHE_DIR}/`) && f.endsWith('.json')), 'cache files live in ~/.aws/cli/cache');
     check(warnings.length === 1 && warnings[0].includes('dangling') && warnings[0].includes('nowhere'), `dangling sso_session reference is reported: ${warnings}`);
 }
 
@@ -222,6 +233,61 @@ eq(classifyProbeOutput({ok: false, output: 'something else entirely\n'}), {resul
     const now = Math.floor(GLib.get_real_time() / 1e6);
     check(isSameLocalDay(now, now), 'same instant is the same day');
     check(!isSameLocalDay(now + 2 * 86400, now), 'two days later is not the same day');
+}
+
+
+// --- role credential cache keys (botocore SSOCredentialFetcher) -----------
+
+eq(roleCredentialsCacheKey({accountId: '123456789012', roleName: 'Admin', sessionName: 'corp'}),
+    '8457bc68cf9d4aa8d629a61563948e8bd3159d49', 'cache key of an sso-session profile matches botocore');
+eq(roleCredentialsCacheKey({accountId: '123456789012', roleName: 'Admin', startUrl: 'https://legacy.awsapps.com/start'}),
+    '4b6ae814e6977af5e6951f29c843e3ec1789ce84', 'cache key of a legacy profile matches botocore');
+{
+    const [session] = discoverSessions([
+        '[sso-session corp]', 'sso_start_url = https://corp.awsapps.com/start#',
+        '[profile admin]', 'sso_session = corp', 'sso_account_id = 123456789012', 'sso_role_name = Admin',
+    ].join('\n'));
+    eq(roleCredentialsCacheFiles(session), [`${CLI_CACHE_DIR}/8457bc68cf9d4aa8d629a61563948e8bd3159d49.json`], 'cache file path of a session profile');
+}
+
+// --- config paths ---------------------------------------------------------
+
+eq(getConfigPath(''), AWS_CONFIG_PATH, 'empty setting → default config path');
+eq(getConfigPath('  '), AWS_CONFIG_PATH, 'blank setting → default config path');
+eq(getConfigPath('~/x/config'), `${GLib.get_home_dir()}/x/config`, 'configured config path is expanded');
+eq(getCredentialsPath('/tmp/creds'), '/tmp/creds', 'configured credentials path');
+
+// --- identity, durations, endpoints ---------------------------------------
+
+eq(parseStsIdentity('{"UserId":"x","Account":"2","Arn":"arn:aws:sts::2:assumed-role/R/u"}\n'),
+    {account: '2', arn: 'arn:aws:sts::2:assumed-role/R/u', role: 'R'}, 'identity of an assumed role');
+eq(parseStsIdentity('warning line\n{"Account":"3","Arn":"arn:aws:iam::3:user/bob"}'),
+    {account: '3', arn: 'arn:aws:iam::3:user/bob', role: 'bob'}, 'identity of a user, warnings skipped');
+eq(parseStsIdentity('not json'), null, 'no identity in garbage');
+eq(parseStsIdentity('{"Account": 5}'), null, 'no identity without an Arn');
+
+eq(splitDuration(42 * 60 + 30), {days: 0, hours: 0, minutes: 42}, '42 min');
+eq(splitDuration(3 * 3600 + 5 * 60), {days: 0, hours: 3, minutes: 5}, '3 h 05 min');
+eq(splitDuration(2 * 86400 + 3 * 3600 + 59 * 60), {days: 2, hours: 3, minutes: 59}, '2 d 3 h');
+eq(splitDuration(-100), {days: 0, hours: 0, minutes: 0}, 'never negative');
+
+eq(extractUserCode('Then enter the code: ABCD-EFGH'), 'ABCD-EFGH', 'device code extracted');
+eq(extractUserCode('https://device.sso.eu-west-1.amazonaws.com/?user_code=WXYZ-1234 code'), 'WXYZ-1234', 'device code from the URL line');
+eq(extractUserCode('Successfully logged into Start URL: https://x.awsapps.com/start#'), null, 'no code on other lines');
+
+eq(partitionOf('eu-west-1'), 'aws', 'standard partition');
+eq(partitionOf('us-gov-west-1'), 'aws-us-gov', 'GovCloud partition');
+eq(partitionOf('cn-north-1'), 'aws-cn', 'China partition');
+eq(portalEndpoint('eu-west-1'), 'https://portal.sso.eu-west-1.amazonaws.com', 'portal endpoint');
+eq(portalEndpoint('cn-north-1'), 'https://portal.sso.cn-north-1.amazonaws.com.cn', 'China portal endpoint');
+eq(signinEndpoint('eu-west-1'), 'https://signin.aws.amazon.com/federation', 'federation endpoint');
+eq(signinEndpoint('us-gov-west-1'), 'https://signin.amazonaws-us-gov.com/federation', 'GovCloud federation endpoint');
+eq(signinEndpoint('cn-north-1'), 'https://signin.amazonaws.cn/federation', 'China federation endpoint');
+eq(consoleDestination('eu-west-1'), 'https://eu-west-1.console.aws.amazon.com/console/home?region=eu-west-1', 'console destination');
+eq(consoleDestination('us-gov-west-1'), 'https://console.amazonaws-us-gov.com/console/home?region=us-gov-west-1', 'GovCloud console destination');
+{
+    const url = signinUrl('https://signin.aws.amazon.com/federation', 'tok/en+1', 'https://eu-west-1.console.aws.amazon.com/console/home?region=eu-west-1', 'aws-sso-indicator');
+    eq(url, 'https://signin.aws.amazon.com/federation?Action=login&Issuer=aws-sso-indicator&Destination=https%3A%2F%2Feu-west-1.console.aws.amazon.com%2Fconsole%2Fhome%3Fregion%3Deu-west-1&SigninToken=tok%2Fen%2B1', 'sign-in URL encodes destination and token');
 }
 
 print(failures ? `RESULT: ${failures} FAILED, ${passes} passed` : `RESULT: ALL PASSED (${passes})`);

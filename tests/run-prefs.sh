@@ -20,7 +20,7 @@ broadway=$!
 sleep 1
 LC_ALL=C.UTF-8 LANGUAGE= GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" \
     GSETTINGS_BACKEND=keyfile XDG_CONFIG_HOME="$work/config" \
-    AWS_CONFIG_FILE="$here/fixtures/aws-config" AWS_SSO_EXT_PATH="$work/gnome-shell/extensions/$uuid" \
+    AWS_CONFIG_FILE="$here/fixtures/aws-config" AWS_SSO_EXT_PATH="$work/gnome-shell/extensions/$uuid" AWS_SSO_TEST_WORK="$work" \
     GI_TYPELIB_PATH=/usr/lib/gnome-shell/girepository-1.0 LD_LIBRARY_PATH=/usr/lib/gnome-shell \
     timeout 60 gjs -m "$here/test-prefs.js" > "$work/prefs.log" 2>&1
 rc=$?

@@ -14,6 +14,14 @@
       <default>''</default>
       <summary>Path to the aws binary; empty means automatic lookup</summary>
     </key>
+    <key name="aws-config-path" type="s">
+      <default>''</default>
+      <summary>Path to the AWS CLI config file; empty means AWS_CONFIG_FILE or ~/.aws/config</summary>
+    </key>
+    <key name="aws-credentials-path" type="s">
+      <default>''</default>
+      <summary>Path to the AWS CLI credentials file; empty means AWS_SHARED_CREDENTIALS_FILE or ~/.aws/credentials</summary>
+    </key>
     <key name="panel-label" type="s">
       <choices>
         <choice value="always"/>
@@ -22,6 +30,65 @@
       </choices>
       <default>'always'</default>
       <summary>When to show the text label next to the panel icon</summary>
+    </key>
+    <key name="panel-box" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'right'</default>
+      <summary>Panel box that holds the indicator</summary>
+    </key>
+    <key name="panel-position" type="i">
+      <range min="0" max="20"/>
+      <default>0</default>
+      <summary>Position of the indicator inside the panel box</summary>
+    </key>
+    <key name="monochrome-icon" type="b">
+      <default>false</default>
+      <summary>Do not colour the panel icon by state</summary>
+    </key>
+    <key name="expiry-format" type="s">
+      <choices>
+        <choice value="until"/>
+        <choice value="remaining"/>
+      </choices>
+      <default>'until'</default>
+      <summary>Show the token expiry as a time or as the remaining duration</summary>
+    </key>
+    <key name="login-mode" type="s">
+      <choices>
+        <choice value="browser"/>
+        <choice value="no-browser"/>
+        <choice value="device-code"/>
+      </choices>
+      <default>'browser'</default>
+      <summary>How aws sso login opens the authorization page</summary>
+    </key>
+    <key name="notify-login-required" type="b">
+      <default>true</default>
+      <summary>Notify when a session starts needing a login</summary>
+    </key>
+    <key name="notify-login-result" type="b">
+      <default>true</default>
+      <summary>Notify about the outcome of logins and logouts</summary>
+    </key>
+    <key name="daily-reminder" type="b">
+      <default>true</default>
+      <summary>Remind once a day about sessions that need a login</summary>
+    </key>
+    <key name="last-reminder-day" type="s">
+      <default>''</default>
+      <summary>Day (YYYY-MM-DD) of the last daily reminder</summary>
+    </key>
+    <key name="shortcut-open-menu" type="as">
+      <default>[]</default>
+      <summary>Keyboard shortcut that opens the menu</summary>
+    </key>
+    <key name="shortcut-login-all" type="as">
+      <default>[]</default>
+      <summary>Keyboard shortcut that logs in to all expired sessions</summary>
     </key>
   </schema>
 </schemalist>

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: aws-sso-indicator\n"
 "Report-Msgid-Bugs-To: https://github.com/gvsheva/gnome-shell-aws-sso-"
 "indicator/issues\n"
-"POT-Creation-Date: 2026-09-18 14:42+0300\n"
+"POT-Creation-Date: 2026-09-21 17:12+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,241 +19,497 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: extension.js:270
+#: extension.js:282 extension.js:297
+#, javascript-format
+msgid "Copy AWS_PROFILE=%s"
+msgstr ""
+
+#: extension.js:296
+#, javascript-format
+msgid "Open the console as %s"
+msgstr ""
+
+#: extension.js:322 extension.js:363 extension.js:1002 extension.js:1023
+msgid "Log in"
+msgstr ""
+
+#: extension.js:335
+msgid "Open access portal"
+msgstr ""
+
+#: extension.js:339
+msgid "Log out of this session"
+msgstr ""
+
+#: extension.js:342
+msgid "Check now"
+msgstr ""
+
+#: extension.js:356
+#, javascript-format
+msgid "as %s@%s"
+msgstr ""
+
+#: extension.js:363
+msgid "Cancel login"
+msgstr ""
+
+#: extension.js:435 prefs.js:350
 msgid "Log in to all expired sessions"
 msgstr ""
 
-#: extension.js:276
+#: extension.js:442
 msgid "Log out of all sessions"
 msgstr ""
 
-#: extension.js:282
+#: extension.js:448
 msgid "Check again"
 msgstr ""
 
-#: extension.js:286
+#: extension.js:452
 msgid "Preferences…"
 msgstr ""
 
-#: extension.js:476
+#: extension.js:722
 #, javascript-format
 msgid "No SSO sessions in %s"
 msgstr ""
 
-#: extension.js:525 extension.js:618
+#: extension.js:811 extension.js:928
 #, javascript-format
 msgid "cache: %s"
 msgstr ""
 
-#: extension.js:538 extension.js:550 extension.js:569 extension.js:633
+#: extension.js:827 extension.js:840 extension.js:859 extension.js:946
 msgid "login required"
 msgstr ""
 
-#: extension.js:542 extension.js:637
+#: extension.js:832 extension.js:950
 msgid "no network"
 msgstr ""
 
-#: extension.js:557
+#: extension.js:847
 msgid "checking…"
 msgstr ""
 
-#: extension.js:565
+#: extension.js:857
+msgid "no token"
+msgstr ""
+
+#: extension.js:865
+msgid "session alive"
+msgstr ""
+
+#: extension.js:867
+#, javascript-format
+msgid "expires in %s"
+msgstr ""
+
+#: extension.js:868
 #, javascript-format
 msgid "token until %s"
 msgstr ""
 
-#: extension.js:565 extension.js:630
-msgid "session alive"
+#: extension.js:874
+#, javascript-format
+msgid "%d d %d h"
 msgstr ""
 
-#: extension.js:567
-msgid "no token"
+#: extension.js:876
+#, javascript-format
+msgid "%d h %02d min"
 msgstr ""
 
-#: extension.js:606
+#: extension.js:877
+#, javascript-format
+msgid "%d min"
+msgstr ""
+
+#: extension.js:916
 #, javascript-format
 msgid "probe failed: %s"
 msgstr ""
 
-#: extension.js:640
+#: extension.js:953
 msgid "timed out"
 msgstr ""
 
-#: extension.js:643
+#: extension.js:956
 #, javascript-format
 msgid "profile %s cannot be checked"
 msgstr ""
 
-#: extension.js:646
+#: extension.js:959
 msgid "check failed"
 msgstr ""
 
-#: extension.js:663
-#, javascript-format
-msgid "%s: aws binary not found"
-msgstr ""
-
-#: extension.js:664
-msgid "Set the path in the extension preferences"
-msgstr ""
-
-#: extension.js:675
-#, javascript-format
-msgid "%s: failed to start aws"
-msgstr ""
-
-#: extension.js:679
-msgid "logging in… (click to cancel)"
-msgstr ""
-
-#: extension.js:709
-#, javascript-format
-msgid "%s: confirm the login in the browser"
-msgstr ""
-
-#: extension.js:710
-msgid "If the page did not open by itself, press the button"
-msgstr ""
-
-#: extension.js:711
-msgid "Open page"
-msgstr ""
-
-#: extension.js:729
+#: extension.js:996 extension.js:1144
 #, javascript-format
 msgid "%s: logged in"
 msgstr ""
 
-#: extension.js:731
+#: extension.js:996
+msgid "A login outside the extension was detected"
+msgstr ""
+
+#: extension.js:1004 extension.js:1023
+msgid "Log in to all"
+msgstr ""
+
+#: extension.js:1005
+#, javascript-format
+msgid "%s: login required"
+msgstr ""
+
+#: extension.js:1006
+msgid "The AWS SSO session has to be logged in again"
+msgstr ""
+
+#: extension.js:1019
+#, javascript-format
+msgid "%d session needs login"
+msgid_plural "%d sessions need login"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extension.js:1064
+#, javascript-format
+msgid "%s: aws binary not found"
+msgstr ""
+
+#: extension.js:1065
+msgid "Set the path in the extension preferences"
+msgstr ""
+
+#: extension.js:1081
+#, javascript-format
+msgid "%s: failed to start aws"
+msgstr ""
+
+#: extension.js:1085
+msgid "logging in… (click to cancel)"
+msgstr ""
+
+#: extension.js:1119
+#, javascript-format
+msgid "%s: confirm the login in the browser"
+msgstr ""
+
+#: extension.js:1120
+msgid "If the page did not open by itself, press the button"
+msgstr ""
+
+#: extension.js:1121
+msgid "Open page"
+msgstr ""
+
+#: extension.js:1128
+#, javascript-format
+msgid "Enter the code %s on the page"
+msgstr ""
+
+#: extension.js:1146
 #, javascript-format
 msgid "%s: login failed"
 msgstr ""
 
-#: extension.js:731
+#: extension.js:1146
 #, javascript-format
 msgid "exit code %d"
 msgstr ""
 
-#: extension.js:744
+#: extension.js:1160 extension.js:1183
 msgid "logging out…"
 msgstr ""
 
-#: extension.js:753
+#: extension.js:1169
 msgid "Logged out of all SSO sessions"
 msgstr ""
 
-#: extension.js:755
+#: extension.js:1171
 msgid "Logout failed"
 msgstr ""
 
-#: extension.js:755
+#: extension.js:1171
 msgid "aws sso logout exited with an error"
 msgstr ""
 
-#: extension.js:809
+#: extension.js:1206
+#, javascript-format
+msgid "%s: logged out"
+msgstr ""
+
+#: extension.js:1242 extension.js:1253
+#, javascript-format
+msgid "%s: could not get credentials"
+msgstr ""
+
+#: extension.js:1253
+msgid "unexpected output of aws configure export-credentials"
+msgstr ""
+
+#: extension.js:1264
+#, javascript-format
+msgid "%s: could not open the console"
+msgstr ""
+
+#: extension.js:1275
+msgid "Copied to the clipboard"
+msgstr ""
+
+#: extension.js:1317
 #, javascript-format
 msgid "AWS SSO: %d session needs login"
 msgid_plural "AWS SSO: %d sessions need login"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension.js:810
+#: extension.js:1318
 msgid "AWS SSO: no login required"
 msgstr ""
 
-#: prefs.js:33
+#: prefs.js:28
+msgid "General"
+msgstr ""
+
+#: prefs.js:34 prefs.js:238
+msgid "Panel"
+msgstr ""
+
+#: prefs.js:38
+msgid "Behaviour"
+msgstr ""
+
+#: prefs.js:73
 msgid "Sessions"
 msgstr ""
 
-#: prefs.js:34
+#: prefs.js:80
 #, javascript-format
 msgid "SSO sessions from %s. Disabled sessions are neither shown nor checked."
 msgstr ""
 
-#: prefs.js:46
+#: prefs.js:91
 msgid "Failed to read the AWS CLI config"
 msgstr ""
 
-#: prefs.js:46
+#: prefs.js:91
 msgid "No SSO sessions found"
 msgstr ""
 
-#: prefs.js:47
+#: prefs.js:92
 msgid "Add an [sso-session …] section to the AWS CLI config"
 msgstr ""
 
-#: prefs.js:62
+#: prefs.js:108
 #, javascript-format
 msgid "profiles: %s"
 msgstr ""
 
-#: prefs.js:62
+#: prefs.js:108
 msgid "no profiles"
 msgstr ""
 
-#: prefs.js:64
+#: prefs.js:110
 msgid "cannot be checked: no profile with sso_account_id and sso_role_name"
 msgstr ""
 
-#: prefs.js:94
+#: prefs.js:145
 msgid "Checking"
 msgstr ""
 
-#: prefs.js:97
+#: prefs.js:148
 msgid "Check interval"
 msgstr ""
 
-#: prefs.js:98
+#: prefs.js:149
 #, javascript-format
 msgid ""
 "minutes between checks of the token cache; a session whose check failed is "
 "probed again after %d minutes at most"
 msgstr ""
 
-#: prefs.js:112
+#: prefs.js:163
 msgid "Path to aws"
 msgstr ""
 
-#: prefs.js:125
+#: prefs.js:176
 #, javascript-format
 msgid "%s is not an executable file; aws is looked up automatically instead."
 msgstr ""
 
-#: prefs.js:127
+#: prefs.js:178
 #, javascript-format
 msgid "aws: %s"
 msgstr ""
 
-#: prefs.js:129
+#: prefs.js:180
 #, javascript-format
 msgid "Leave the path empty to detect aws automatically (currently: %s)."
 msgstr ""
 
-#: prefs.js:131
+#: prefs.js:182
 msgid ""
 "Leave the path empty to detect aws automatically; aws is currently not found."
 msgstr ""
 
-#: prefs.js:148
-msgid "Panel"
+#: prefs.js:220
+msgid "Files"
 msgstr ""
 
-#: prefs.js:153
+#: prefs.js:222
+#, javascript-format
+msgid ""
+"Leave empty to use AWS_CONFIG_FILE / AWS_SHARED_CREDENTIALS_FILE of the "
+"shell process or the defaults. Currently: %s and %s."
+msgstr ""
+
+#: prefs.js:229
+msgid "AWS CLI config file"
+msgstr ""
+
+#: prefs.js:232
+msgid "AWS CLI credentials file"
+msgstr ""
+
+#: prefs.js:241
+msgid "Left"
+msgstr ""
+
+#: prefs.js:242
+msgid "Centre"
+msgstr ""
+
+#: prefs.js:243
+msgid "Right"
+msgstr ""
+
+#: prefs.js:244
+msgid "Panel area"
+msgstr ""
+
+#: prefs.js:247
+msgid "Position in the area"
+msgstr ""
+
+#: prefs.js:248
+msgid "0 is the first place"
+msgstr ""
+
+#: prefs.js:256
+msgid "Monochrome icon"
+msgstr ""
+
+#: prefs.js:257
+msgid ""
+"Do not colour the panel icon by state; the icon shape and the label still "
+"show it"
+msgstr ""
+
+#: prefs.js:265
 msgid "Always"
 msgstr ""
 
-#: prefs.js:154
+#: prefs.js:266
 msgid "Only when login is required"
 msgstr ""
 
-#: prefs.js:155
+#: prefs.js:267
 msgid "Never"
 msgstr ""
 
-#: prefs.js:158
+#: prefs.js:269
 msgid "Label next to the icon"
 msgstr ""
 
-#: prefs.js:159
+#: prefs.js:270
 msgid "“AWS” or the list of sessions that need login"
+msgstr ""
+
+#: prefs.js:274
+msgid "Time of day"
+msgstr ""
+
+#: prefs.js:275
+msgid "Remaining time"
+msgstr ""
+
+#: prefs.js:277
+msgid "Token expiry"
+msgstr ""
+
+#: prefs.js:278
+msgid "“token until 15:47” or “expires in 42 min”"
+msgstr ""
+
+#: prefs.js:285
+msgid "Notifications"
+msgstr ""
+
+#: prefs.js:287
+msgid "Login required"
+msgstr ""
+
+#: prefs.js:287
+msgid ""
+"When a session that was alive needs a login again; the notification has a "
+"“Log in” button"
+msgstr ""
+
+#: prefs.js:288
+msgid "Login and logout results"
+msgstr ""
+
+#: prefs.js:288
+msgid "Successful and failed logins, logouts, logins done in a terminal"
+msgstr ""
+
+#: prefs.js:289
+msgid "Daily reminder"
+msgstr ""
+
+#: prefs.js:289
+msgid ""
+"Once a day, after login or unlock, a summary of the sessions that need a "
+"login"
+msgstr ""
+
+#: prefs.js:300
+msgid "Login"
+msgstr ""
+
+#: prefs.js:302
+msgid "Browser via CLI"
+msgstr ""
+
+#: prefs.js:303
+msgid "Browser via extension"
+msgstr ""
+
+#: prefs.js:304
+msgid "Device code"
+msgstr ""
+
+#: prefs.js:306
+msgid "Authorization page"
+msgstr ""
+
+#: prefs.js:307
+msgid ""
+"“Browser via extension” passes --no-browser and opens the page itself; "
+"“Device code” passes --use-device-code, for machines the browser cannot "
+"reach (for example over SSH)"
+msgstr ""
+
+#: prefs.js:345
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: prefs.js:346
+#, javascript-format
+msgid "GTK notation, for example %s or %s; leave empty to disable."
+msgstr ""
+
+#: prefs.js:349
+msgid "Open the menu"
 msgstr ""

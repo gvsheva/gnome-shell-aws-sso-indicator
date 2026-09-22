@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: aws-sso-indicator\n"
 "Report-Msgid-Bugs-To: https://github.com/gvsheva/gnome-shell-aws-sso-"
 "indicator/issues\n"
-"POT-Creation-Date: 2026-09-18 14:42+0300\n"
+"POT-Creation-Date: 2026-09-21 17:12+0300\n"
 "PO-Revision-Date: 2026-09-17 19:30+0300\n"
 "Last-Translator: Gregory Shevchenko\n"
 "Language-Team: Ukrainian\n"
@@ -18,138 +18,246 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: extension.js:270
-msgid "Log in to all expired sessions"
-msgstr "Увійти в усі прострочені"
+#: extension.js:282 extension.js:297
+#, javascript-format
+msgid "Copy AWS_PROFILE=%s"
+msgstr "Скопіювати AWS_PROFILE=%s"
 
-#: extension.js:276
+#: extension.js:296
+#, javascript-format
+msgid "Open the console as %s"
+msgstr "Відкрити консоль як %s"
+
+#: extension.js:322 extension.js:363 extension.js:1002 extension.js:1023
+msgid "Log in"
+msgstr "Увійти"
+
+#: extension.js:335
+msgid "Open access portal"
+msgstr "Відкрити портал доступу"
+
+#: extension.js:339
+msgid "Log out of this session"
+msgstr "Вийти з цієї сесії"
+
+#: extension.js:342
+msgid "Check now"
+msgstr "Перевірити зараз"
+
+#: extension.js:356
+#, javascript-format
+msgid "as %s@%s"
+msgstr "як %s@%s"
+
+#: extension.js:363
+msgid "Cancel login"
+msgstr "Скасувати вхід"
+
+#: extension.js:435 prefs.js:350
+msgid "Log in to all expired sessions"
+msgstr "Увійти в усі прострочені сесії"
+
+#: extension.js:442
 msgid "Log out of all sessions"
 msgstr "Вийти з усіх сесій"
 
-#: extension.js:282
+#: extension.js:448
 msgid "Check again"
 msgstr "Перевірити знову"
 
-#: extension.js:286
+#: extension.js:452
 msgid "Preferences…"
 msgstr "Налаштування…"
 
-#: extension.js:476
+#: extension.js:722
 #, javascript-format
 msgid "No SSO sessions in %s"
 msgstr "У %s немає SSO-сесій"
 
-#: extension.js:525 extension.js:618
+#: extension.js:811 extension.js:928
 #, javascript-format
 msgid "cache: %s"
 msgstr "кеш: %s"
 
-#: extension.js:538 extension.js:550 extension.js:569 extension.js:633
+#: extension.js:827 extension.js:840 extension.js:859 extension.js:946
 msgid "login required"
 msgstr "потрібен вхід"
 
-#: extension.js:542 extension.js:637
+#: extension.js:832 extension.js:950
 msgid "no network"
 msgstr "немає мережі"
 
-#: extension.js:557
+#: extension.js:847
 msgid "checking…"
 msgstr "перевірка…"
 
-#: extension.js:565
+#: extension.js:857
+msgid "no token"
+msgstr "немає токена"
+
+#: extension.js:865
+msgid "session alive"
+msgstr "сесія жива"
+
+#: extension.js:867
+#, javascript-format
+msgid "expires in %s"
+msgstr "закінчується через %s"
+
+#: extension.js:868
 #, javascript-format
 msgid "token until %s"
 msgstr "токен до %s"
 
-#: extension.js:565 extension.js:630
-msgid "session alive"
-msgstr "сесія жива"
+#: extension.js:874
+#, javascript-format
+msgid "%d d %d h"
+msgstr "%d д %d год"
 
-#: extension.js:567
-msgid "no token"
-msgstr "немає токена"
+#: extension.js:876
+#, javascript-format
+msgid "%d h %02d min"
+msgstr "%d год %02d хв"
 
-#: extension.js:606
+#: extension.js:877
+#, javascript-format
+msgid "%d min"
+msgstr "%d хв"
+
+#: extension.js:916
 #, javascript-format
 msgid "probe failed: %s"
 msgstr "перевірка не вдалася: %s"
 
-#: extension.js:640
+#: extension.js:953
 msgid "timed out"
 msgstr "час вийшов"
 
-#: extension.js:643
+#: extension.js:956
 #, javascript-format
 msgid "profile %s cannot be checked"
 msgstr "профіль %s не можна перевірити"
 
-#: extension.js:646
+#: extension.js:959
 msgid "check failed"
 msgstr "помилка перевірки"
 
-#: extension.js:663
-#, javascript-format
-msgid "%s: aws binary not found"
-msgstr "%s: програму aws не знайдено"
-
-#: extension.js:664
-msgid "Set the path in the extension preferences"
-msgstr "Вкажіть шлях у налаштуваннях розширення"
-
-#: extension.js:675
-#, javascript-format
-msgid "%s: failed to start aws"
-msgstr "%s: не вдалося запустити aws"
-
-#: extension.js:679
-msgid "logging in… (click to cancel)"
-msgstr "вхід… (клік — скасувати)"
-
-#: extension.js:709
-#, javascript-format
-msgid "%s: confirm the login in the browser"
-msgstr "%s: підтвердьте вхід у браузері"
-
-#: extension.js:710
-msgid "If the page did not open by itself, press the button"
-msgstr "Якщо сторінка не відкрилася сама — натисніть кнопку"
-
-#: extension.js:711
-msgid "Open page"
-msgstr "Відкрити сторінку"
-
-#: extension.js:729
+#: extension.js:996 extension.js:1144
 #, javascript-format
 msgid "%s: logged in"
 msgstr "%s: вхід виконано"
 
-#: extension.js:731
+#: extension.js:996
+msgid "A login outside the extension was detected"
+msgstr "Виявлено вхід поза розширенням"
+
+#: extension.js:1004 extension.js:1023
+msgid "Log in to all"
+msgstr "Увійти в усі"
+
+#: extension.js:1005
+#, javascript-format
+msgid "%s: login required"
+msgstr "%s: потрібен вхід"
+
+#: extension.js:1006
+msgid "The AWS SSO session has to be logged in again"
+msgstr "У сесію AWS SSO треба увійти знову"
+
+#: extension.js:1019
+#, javascript-format
+msgid "%d session needs login"
+msgid_plural "%d sessions need login"
+msgstr[0] "%d сесія потребує входу"
+msgstr[1] "%d сесії потребують входу"
+msgstr[2] "%d сесій потребують входу"
+
+#: extension.js:1064
+#, javascript-format
+msgid "%s: aws binary not found"
+msgstr "%s: програму aws не знайдено"
+
+#: extension.js:1065
+msgid "Set the path in the extension preferences"
+msgstr "Вкажіть шлях у налаштуваннях розширення"
+
+#: extension.js:1081
+#, javascript-format
+msgid "%s: failed to start aws"
+msgstr "%s: не вдалося запустити aws"
+
+#: extension.js:1085
+msgid "logging in… (click to cancel)"
+msgstr "вхід… (клік — скасувати)"
+
+#: extension.js:1119
+#, javascript-format
+msgid "%s: confirm the login in the browser"
+msgstr "%s: підтвердьте вхід у браузері"
+
+#: extension.js:1120
+msgid "If the page did not open by itself, press the button"
+msgstr "Якщо сторінка не відкрилася сама — натисніть кнопку"
+
+#: extension.js:1121
+msgid "Open page"
+msgstr "Відкрити сторінку"
+
+#: extension.js:1128
+#, javascript-format
+msgid "Enter the code %s on the page"
+msgstr "Введіть на сторінці код %s"
+
+#: extension.js:1146
 #, javascript-format
 msgid "%s: login failed"
 msgstr "%s: вхід не вдався"
 
-#: extension.js:731
+#: extension.js:1146
 #, javascript-format
 msgid "exit code %d"
 msgstr "код завершення %d"
 
-#: extension.js:744
+#: extension.js:1160 extension.js:1183
 msgid "logging out…"
 msgstr "вихід…"
 
-#: extension.js:753
+#: extension.js:1169
 msgid "Logged out of all SSO sessions"
 msgstr "Вихід з усіх SSO-сесій виконано"
 
-#: extension.js:755
+#: extension.js:1171
 msgid "Logout failed"
 msgstr "Вихід не вдався"
 
-#: extension.js:755
+#: extension.js:1171
 msgid "aws sso logout exited with an error"
 msgstr "aws sso logout завершився з помилкою"
 
-#: extension.js:809
+#: extension.js:1206
+#, javascript-format
+msgid "%s: logged out"
+msgstr "%s: вихід виконано"
+
+#: extension.js:1242 extension.js:1253
+#, javascript-format
+msgid "%s: could not get credentials"
+msgstr "%s: не вдалося отримати облікові дані"
+
+#: extension.js:1253
+msgid "unexpected output of aws configure export-credentials"
+msgstr "несподіваний вивід aws configure export-credentials"
+
+#: extension.js:1264
+#, javascript-format
+msgid "%s: could not open the console"
+msgstr "%s: не вдалося відкрити консоль"
+
+#: extension.js:1275
+msgid "Copied to the clipboard"
+msgstr "Скопійовано в буфер обміну"
+
+#: extension.js:1317
 #, javascript-format
 msgid "AWS SSO: %d session needs login"
 msgid_plural "AWS SSO: %d sessions need login"
@@ -157,106 +265,285 @@ msgstr[0] "AWS SSO: %d сесія потребує входу"
 msgstr[1] "AWS SSO: %d сесії потребують входу"
 msgstr[2] "AWS SSO: %d сесій потребують входу"
 
-#: extension.js:810
+#: extension.js:1318
 msgid "AWS SSO: no login required"
 msgstr "AWS SSO: вхід не потрібен"
 
-#: prefs.js:33
+#: prefs.js:28
+msgid "General"
+msgstr "Загальні"
+
+#: prefs.js:34 prefs.js:238
+msgid "Panel"
+msgstr "Панель"
+
+#: prefs.js:38
+msgid "Behaviour"
+msgstr "Поведінка"
+
+#: prefs.js:73
 msgid "Sessions"
 msgstr "Сесії"
 
-#: prefs.js:34
+#: prefs.js:80
 #, javascript-format
 msgid "SSO sessions from %s. Disabled sessions are neither shown nor checked."
 msgstr "SSO-сесії з %s. Вимкнені не показуються і не перевіряються."
 
-#: prefs.js:46
+#: prefs.js:91
 msgid "Failed to read the AWS CLI config"
 msgstr "Не вдалося прочитати конфіг AWS CLI"
 
-#: prefs.js:46
+#: prefs.js:91
 msgid "No SSO sessions found"
 msgstr "SSO-сесій не знайдено"
 
-#: prefs.js:47
+#: prefs.js:92
 msgid "Add an [sso-session …] section to the AWS CLI config"
 msgstr "Додайте секцію [sso-session …] у конфіг AWS CLI"
 
-#: prefs.js:62
+#: prefs.js:108
 #, javascript-format
 msgid "profiles: %s"
 msgstr "профілі: %s"
 
-#: prefs.js:62
+#: prefs.js:108
 msgid "no profiles"
 msgstr "профілів немає"
 
-#: prefs.js:64
+#: prefs.js:110
 msgid "cannot be checked: no profile with sso_account_id and sso_role_name"
 msgstr "не можна перевірити: немає профілю з sso_account_id і sso_role_name"
 
-#: prefs.js:94
+#: prefs.js:145
 msgid "Checking"
 msgstr "Перевірка"
 
-#: prefs.js:97
+#: prefs.js:148
 msgid "Check interval"
 msgstr "Інтервал перевірки"
 
-#: prefs.js:98
+#: prefs.js:149
 #, javascript-format
 msgid ""
 "minutes between checks of the token cache; a session whose check failed is "
 "probed again after %d minutes at most"
-msgstr "хвилин між перевірками кешу токенів; сесію, перевірка якої не вдалася, повторно перевіряють не частіше ніж раз на %d хвилин"
+msgstr ""
+"хвилин між перевірками кешу токенів; сесію, перевірка якої не вдалася, "
+"повторно перевіряють не частіше ніж раз на %d хвилин"
 
-#: prefs.js:112
+#: prefs.js:163
 msgid "Path to aws"
 msgstr "Шлях до aws"
 
-#: prefs.js:125
+#: prefs.js:176
 #, javascript-format
 msgid "%s is not an executable file; aws is looked up automatically instead."
 msgstr "%s — не виконуваний файл; натомість aws шукається автоматично."
 
-#: prefs.js:127
+#: prefs.js:178
 #, javascript-format
 msgid "aws: %s"
 msgstr "aws: %s"
 
-#: prefs.js:129
+#: prefs.js:180
 #, javascript-format
 msgid "Leave the path empty to detect aws automatically (currently: %s)."
 msgstr "Порожній шлях — автоматичний пошук aws (зараз: %s)."
 
-#: prefs.js:131
+#: prefs.js:182
 msgid ""
 "Leave the path empty to detect aws automatically; aws is currently not found."
 msgstr "Порожній шлях — автоматичний пошук aws; зараз aws не знайдено."
 
-#: prefs.js:148
-msgid "Panel"
-msgstr "Панель"
+#: prefs.js:220
+msgid "Files"
+msgstr "Файли"
 
-#: prefs.js:153
+#: prefs.js:222
+#, javascript-format
+msgid ""
+"Leave empty to use AWS_CONFIG_FILE / AWS_SHARED_CREDENTIALS_FILE of the "
+"shell process or the defaults. Currently: %s and %s."
+msgstr ""
+"Порожнє поле — AWS_CONFIG_FILE / AWS_SHARED_CREDENTIALS_FILE процесу shell "
+"або типові шляхи. Зараз: %s і %s."
+
+#: prefs.js:229
+msgid "AWS CLI config file"
+msgstr "Файл config AWS CLI"
+
+#: prefs.js:232
+msgid "AWS CLI credentials file"
+msgstr "Файл credentials AWS CLI"
+
+#: prefs.js:241
+msgid "Left"
+msgstr "Ліворуч"
+
+#: prefs.js:242
+msgid "Centre"
+msgstr "По центру"
+
+#: prefs.js:243
+msgid "Right"
+msgstr "Праворуч"
+
+#: prefs.js:244
+msgid "Panel area"
+msgstr "Область панелі"
+
+#: prefs.js:247
+msgid "Position in the area"
+msgstr "Позиція в області"
+
+#: prefs.js:248
+msgid "0 is the first place"
+msgstr "0 — перше місце"
+
+#: prefs.js:256
+msgid "Monochrome icon"
+msgstr "Монохромна іконка"
+
+#: prefs.js:257
+msgid ""
+"Do not colour the panel icon by state; the icon shape and the label still "
+"show it"
+msgstr ""
+"Не фарбувати іконку на панелі за станом; форма іконки та підпис і далі його "
+"показують"
+
+#: prefs.js:265
 msgid "Always"
 msgstr "Завжди"
 
-#: prefs.js:154
+#: prefs.js:266
 msgid "Only when login is required"
 msgstr "Лише коли потрібен логін"
 
-#: prefs.js:155
+#: prefs.js:267
 msgid "Never"
 msgstr "Ніколи"
 
-#: prefs.js:158
+#: prefs.js:269
 msgid "Label next to the icon"
 msgstr "Підпис поруч з іконкою"
 
-#: prefs.js:159
+#: prefs.js:270
 msgid "“AWS” or the list of sessions that need login"
 msgstr "«AWS» або перелік сесій, яким потрібен логін"
+
+#: prefs.js:274
+msgid "Time of day"
+msgstr "Час доби"
+
+#: prefs.js:275
+msgid "Remaining time"
+msgstr "Залишок часу"
+
+#: prefs.js:277
+msgid "Token expiry"
+msgstr "Закінчення токена"
+
+#: prefs.js:278
+msgid "“token until 15:47” or “expires in 42 min”"
+msgstr "«токен до 15:47» або «закінчується через 42 хв»"
+
+#: prefs.js:285
+msgid "Notifications"
+msgstr "Сповіщення"
+
+#: prefs.js:287
+msgid "Login required"
+msgstr "Потрібен вхід"
+
+#: prefs.js:287
+msgid ""
+"When a session that was alive needs a login again; the notification has a "
+"“Log in” button"
+msgstr "Коли жива сесія знову потребує входу; сповіщення має кнопку «Увійти»"
+
+#: prefs.js:288
+msgid "Login and logout results"
+msgstr "Результати входу та виходу"
+
+#: prefs.js:288
+msgid "Successful and failed logins, logouts, logins done in a terminal"
+msgstr "Успішні та невдалі входи, виходи, входи, виконані в терміналі"
+
+#: prefs.js:289
+msgid "Daily reminder"
+msgstr "Щоденне нагадування"
+
+#: prefs.js:289
+msgid ""
+"Once a day, after login or unlock, a summary of the sessions that need a "
+"login"
+msgstr ""
+"Раз на день, після входу в систему чи розблокування, перелік сесій, яким "
+"потрібен вхід"
+
+#: prefs.js:300
+msgid "Login"
+msgstr "Вхід"
+
+#: prefs.js:302
+msgid "Browser via CLI"
+msgstr "Браузер через CLI"
+
+#: prefs.js:303
+msgid "Browser via extension"
+msgstr "Браузер через розширення"
+
+#: prefs.js:304
+msgid "Device code"
+msgstr "Код пристрою"
+
+#: prefs.js:306
+msgid "Authorization page"
+msgstr "Сторінка авторизації"
+
+#: prefs.js:307
+msgid ""
+"“Browser via extension” passes --no-browser and opens the page itself; "
+"“Device code” passes --use-device-code, for machines the browser cannot "
+"reach (for example over SSH)"
+msgstr "«Браузер через розширення» передає --no-browser і сам відкриває сторінку; «Код пристрою» передає --use-device-code для машин, до яких браузер не дістається (наприклад, через SSH)"
+
+#: prefs.js:345
+msgid "Keyboard shortcuts"
+msgstr "Клавіатурні скорочення"
+
+#: prefs.js:346
+#, javascript-format
+msgid "GTK notation, for example %s or %s; leave empty to disable."
+msgstr "Нотація GTK, наприклад %s або %s; порожнє поле вимикає."
+
+#: prefs.js:349
+msgid "Open the menu"
+msgstr "Відкрити меню"
+
+#~ msgid "Time (token until 15:47)"
+#~ msgstr "Час (токен до 15:47)"
+
+#~ msgid "Remaining (expires in 42 min)"
+#~ msgstr "Залишок (закінчується через 42 хв)"
+
+#~ msgid "The CLI opens the browser"
+#~ msgstr "Браузер відкриває CLI"
+
+#~ msgid "The extension opens the page (aws sso login --no-browser)"
+#~ msgstr "Сторінку відкриває розширення (aws sso login --no-browser)"
+
+#~ msgid "Device code (aws sso login --use-device-code)"
+#~ msgstr "Код пристрою (aws sso login --use-device-code)"
+
+#~ msgid ""
+#~ "Device code works where the browser cannot reach this machine, for "
+#~ "example over SSH"
+#~ msgstr ""
+#~ "Код пристрою працює там, де браузер не дістається до цієї машини, "
+#~ "наприклад через SSH"
 
 #~ msgid "No SSO sessions in ~/.aws/config"
 #~ msgstr "У ~/.aws/config немає SSO-сесій"

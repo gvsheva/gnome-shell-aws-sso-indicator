@@ -4,3 +4,5 @@
 .aws-sso-busy { color: #62a0ea; }
 .aws-sso-label { padding-left: 2px; max-width: 16em; }
 .aws-sso-detail { font-size: 90%; padding-left: 16px; max-width: 18em; }
+.aws-sso-copy-button { margin-left: 8px; padding: 2px 6px; border-radius: 6px; }
+.aws-sso-copy-button:hover, .aws-sso-copy-button:focus { background-color: rgba(255, 255, 255, 0.12); }
